@@ -6,6 +6,7 @@ import { backoffDelay } from '../../lib/backoff';
 import { colorForUser } from '../../lib/colors';
 import { BoardEditor, objectsOf, ObjectStore } from '../model';
 import { connectionState, isAccessChange, isFinalDenial, type ConnectionState } from './connectionState';
+import { keepPresenceAlive } from './keepPresenceAlive';
 import { boardDbName, rememberBoardDb } from './localCopy';
 import type { PresenceState } from './presence';
 
@@ -45,6 +46,7 @@ export class BoardSession {
   readonly store: ObjectStore;
   readonly editor: BoardEditor;
   private readonly persistence: IndexeddbPersistence;
+  private readonly stopHeartbeat: () => void;
   private status: SessionStatus = { connection: 'connecting', loaded: false, synced: false, accessEpoch: 0 };
   private everAuthenticated = false;
   /** The provider reports each close twice (socket and provider listeners); count each close once. */
@@ -102,6 +104,7 @@ export class BoardSession {
       selection: [],
     };
     this.awareness.setLocalState(presence);
+    this.stopHeartbeat = keepPresenceAlive(this.awareness);
 
     this.store = new ObjectStore(objectsOf(this.doc));
     this.editor = new BoardEditor(this.doc, user.id);
@@ -120,6 +123,7 @@ export class BoardSession {
 
   destroy() {
     this.destroyed = true;
+    this.stopHeartbeat();
     this.clearAuthRetry();
     window.removeEventListener('online', this.onNetworkChange);
     window.removeEventListener('offline', this.onNetworkChange);
