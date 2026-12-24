@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import type { Member } from '../../../api/boards';
+import type { Member } from '../../../api';
 import styles from './Comments.module.css';
 import { activeMention, insertMention, mentionedUserIds, type ActiveMention } from './mentions';
 

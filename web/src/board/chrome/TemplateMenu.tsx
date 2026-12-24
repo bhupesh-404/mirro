@@ -1,5 +1,5 @@
 import { LayoutTemplate, Route, Users } from 'lucide-react';
-import { Dropdown, MenuItem } from '../../ui/Dropdown';
+import { Dropdown, MenuItem } from '../../ui';
 import type { BoardActions } from '../useBoardActions';
 
 export function TemplateMenu({ actions }: { actions: BoardActions }) {

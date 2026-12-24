@@ -1,8 +1,7 @@
 import { useEffect, useMemo, type PointerEvent } from 'react';
 import type { Awareness } from 'y-protocols/awareness';
 import { throttle } from '../../lib/throttle';
-import { screenToWorld } from '../model/geometry';
-import type { Point } from '../model/types';
+import { screenToWorld, type Point } from '../model';
 import { PRESENCE_INTERVAL_MS } from '../sync/presence';
 import type { ViewportStore } from '../viewportStore';
 

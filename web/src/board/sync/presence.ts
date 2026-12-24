@@ -1,4 +1,4 @@
-import type { Point } from '../model/types';
+import type { Point } from '../model';
 
 /** How often this browser sends its cursor (contract section 10: at most every 50 ms). */
 export const PRESENCE_INTERVAL_MS = 50;

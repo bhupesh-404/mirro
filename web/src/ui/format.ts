@@ -1,4 +1,4 @@
-import type { Role, Timestamp } from '../api/common';
+import type { Role, Timestamp } from '../api';
 
 const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
 const STEPS: Array<[Intl.RelativeTimeFormatUnit, number]> = [

@@ -1,7 +1,7 @@
 import type Konva from 'konva';
 import { memo } from 'react';
 import { Circle, Ellipse, Group, Rect, Text } from 'react-konva';
-import type { BoardObject } from '../model/types';
+import type { BoardObject } from '../model';
 import { useRegisteredNode, type NodeRegistry } from './nodeRegistry';
 import { COMMENT_BADGE_NAME, OBJECT_NAME } from './objectNames';
 import { FONT_FAMILY, LINE_HEIGHT, PLACEHOLDER_COLOR, TEXT_COLOR, textBoxFor } from './textLayout';

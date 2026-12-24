@@ -1,6 +1,6 @@
 import { Download, FileImage, FileText, FileType } from 'lucide-react';
 import { useState } from 'react';
-import { Dropdown, MenuItem } from '../../ui/Dropdown';
+import { Dropdown, MenuItem } from '../../ui';
 import { useBoard } from '../BoardContext';
 import { exportBoard, exportErrorMessage, fileNameFor, type ExportFormat } from '../export/download';
 

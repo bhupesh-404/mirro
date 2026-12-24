@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { applyTextChange, diffText, shiftCaret } from '../../../src/board/model/textDiff';
+import { applyTextChange, diffText, shiftCaret } from '../../../src/board/model';
 
 function textDoc(initial: string) {
   const doc = new Y.Doc();

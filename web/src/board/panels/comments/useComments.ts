@@ -1,7 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { boardApi } from '../../../api/boards';
-import { commentApi, type NewComment } from '../../../api/comments';
-import { queryKeys } from '../../../api/queryKeys';
+import { boardApi, commentApi, queryKeys, type NewComment } from '../../../api';
 
 /** The board's comments; kept fresh by the `comment` events of the board stream (see useBoardEvents). */
 export function useCommentsQuery(boardId: string) {

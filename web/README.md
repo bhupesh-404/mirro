@@ -106,6 +106,10 @@ src/
 test/           unit tests, in the same folders as the code they test in src/
 ```
 
+**Imports.** `api`, `ui` and `board/model` each have an `index.ts`. Outside those folders, import from the folder
+(`from '../api'`), not from a file inside it, so files can move or split without touching the code that uses them.
+Inside the folder, import the file directly, which keeps circular imports out.
+
 **One writer.** Every change this browser makes goes through `BoardEditor`, and each method is one
 `doc.transact(fn, origin)` with this browser's own origin object. The `Y.UndoManager` tracks only that origin,
 which is why Ctrl+Z never undoes a remote, REST or AI edit. Drags and resizes are grouped into one undo step

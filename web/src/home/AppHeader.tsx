@@ -1,9 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { useAuth, useCurrentUser } from '../auth/AuthProvider';
 import { NotificationsBell } from '../notifications/NotificationsBell';
-import { Avatar } from '../ui/Avatar';
-import { Dropdown, MenuItem } from '../ui/Dropdown';
-import { Logo } from '../ui/Logo';
+import { Avatar, Dropdown, Logo, MenuItem } from '../ui';
 import styles from './Home.module.css';
 
 export function AppHeader() {

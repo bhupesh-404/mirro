@@ -1,7 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { AiJob, AiJobEvent } from '../api/ai';
-import { queryKeys } from '../api/queryKeys';
-import { streamUrl, useEventStream } from '../api/useEventStream';
+import { queryKeys, streamUrl, useEventStream, type AiJob, type AiJobEvent } from '../api';
 import { isFinished, mergeAiJobEvent } from './panels/ai/aiJobs';
 
 /**

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import contract from '../../../../contracts/shape-defaults.json';
-import { TYPE_DEFAULTS, newObject } from '../../../src/board/model/defaults';
-import { OBJECT_TYPES } from '../../../src/board/model/types';
+import { newObject, OBJECT_TYPES, TYPE_DEFAULTS } from '../../../src/board/model';
 
 describe('newObject', () => {
   it.each(OBJECT_TYPES)('fills the contract defaults for %s', (type) => {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clipToEdge, connectorSegment, isFreeConnector, lineGeometry } from '../../../src/board/model/connectors';
-import { lookupIn } from '../../../src/board/model/scene';
+import { clipToEdge, connectorSegment, isFreeConnector, lineGeometry, lookupIn } from '../../../src/board/model';
 import { makeObject } from './testObjects';
 
 const box = makeObject({ id: 'box', type: 'rect', x: 0, y: 0, w: 100, h: 50 });

@@ -1,8 +1,6 @@
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { authApi, type AuthResponse, type User } from '../api/auth';
-import { ApiError, setSessionExpiredHandler } from '../api/http';
-import { queryKeys } from '../api/queryKeys';
+import { ApiError, authApi, queryKeys, setSessionExpiredHandler, type AuthResponse, type User } from '../api';
 import { clearUserBoardCopies } from '../board/sync/localCopy';
 import { clearToken, getToken, saveToken } from './tokenStore';
 

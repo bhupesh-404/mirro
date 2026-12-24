@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import type { BoardSummary } from '../api/boards';
-import { ROLE_LABELS, timeAgo } from '../ui/format';
+import type { BoardSummary } from '../api';
+import { ROLE_LABELS, timeAgo } from '../ui';
 import styles from './Home.module.css';
 
 export function BoardGrid({ boards }: { boards: readonly BoardSummary[] }) {

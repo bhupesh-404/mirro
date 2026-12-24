@@ -2,11 +2,23 @@ import { useMemo, type Dispatch } from 'react';
 import { useBoard } from './BoardContext';
 import type { BoardUi, BoardUiAction } from './boardUi';
 import { useLatest } from './hooks/useLatest';
-import { freeSpot, fitViewport, unionRects, viewportCenter, zoomAt, type Size } from './model/geometry';
-import { TYPE_DEFAULTS } from './model/defaults';
-import { frameAt, lookupIn, nudgePatches, objectBounds } from './model/scene';
-import { placeTemplate, type TemplateKind } from './model/templates';
-import type { ObjectPatch, Point } from './model/types';
+import {
+  fitViewport,
+  frameAt,
+  freeSpot,
+  lookupIn,
+  nudgePatches,
+  objectBounds,
+  placeTemplate,
+  TYPE_DEFAULTS,
+  unionRects,
+  viewportCenter,
+  zoomAt,
+  type ObjectPatch,
+  type Point,
+  type Size,
+  type TemplateKind,
+} from './model';
 
 export interface BoardActions {
   undo(): void;

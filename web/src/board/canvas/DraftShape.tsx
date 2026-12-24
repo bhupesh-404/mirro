@@ -1,6 +1,6 @@
 import { Arrow, Ellipse, Rect } from 'react-konva';
 import type { CreateTool } from '../boardUi';
-import type { Point, Rect as WorldRect } from '../model/types';
+import type { Point, Rect as WorldRect } from '../model';
 import { SELECTION_COLOR } from './textLayout';
 
 /** Preview of the gesture in progress, in world coordinates. */

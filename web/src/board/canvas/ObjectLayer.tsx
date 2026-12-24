@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { Layer } from 'react-konva';
-import { connectorSegment, isFreeConnector } from '../model/connectors';
-import type { BoardObject, ObjectLookup } from '../model/types';
+import { connectorSegment, isFreeConnector, type BoardObject, type ObjectLookup } from '../model';
 import { ConnectorNode } from './ConnectorNode';
 import type { NodeRegistry } from './nodeRegistry';
 import { ObjectNode } from './ObjectNode';

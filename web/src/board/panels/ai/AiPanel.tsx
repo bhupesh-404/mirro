@@ -1,10 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileText, Group, MessageSquareWarning, Workflow } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { aiApi, type AiJobRequest } from '../../../api/ai';
-import { ApiError, errorMessage } from '../../../api/http';
-import { queryKeys } from '../../../api/queryKeys';
-import { InlineLoader } from '../../../ui/PageStatus';
+import { aiApi, ApiError, errorMessage, queryKeys, type AiJobRequest } from '../../../api';
+import { InlineLoader } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import { useBoardObjects } from '../../hooks/useBoardObjects';
 import type { BoardActions } from '../../useBoardActions';

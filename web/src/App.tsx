@@ -5,8 +5,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { SignupPage } from './auth/SignupPage';
 import { HomePage } from './home/HomePage';
 import { SharePage } from './share/SharePage';
-import { FullPageLoader, FullPageMessage } from './ui/PageStatus';
-import { RouteError } from './ui/RouteError';
+import { FullPageLoader, FullPageMessage, RouteError } from './ui';
 
 // The board (Konva, Yjs, the provider) is the heavy part: load it only when a board is opened.
 const BoardRoute = lazy(() => import('./board/BoardPage').then((module) => ({ default: module.BoardRoute })));

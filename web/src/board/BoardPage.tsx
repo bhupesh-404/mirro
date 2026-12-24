@@ -1,11 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { boardApi } from '../api/boards';
-import { ApiError, errorMessage } from '../api/http';
-import { queryKeys } from '../api/queryKeys';
+import { ApiError, boardApi, errorMessage, queryKeys } from '../api';
 import { useCurrentUser } from '../auth/AuthProvider';
-import { FullPageLoader, FullPageMessage } from '../ui/PageStatus';
+import { FullPageLoader, FullPageMessage } from '../ui';
 import { BoardContext, capabilitiesFor, type BoardContextValue } from './BoardContext';
 import { canonicalBoardId } from './boardId';
 import { BoardWorkspace } from './BoardWorkspace';

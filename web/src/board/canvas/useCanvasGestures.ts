@@ -2,13 +2,22 @@ import type Konva from 'konva';
 import { useCallback, useState, type Dispatch } from 'react';
 import { nextSelection, type BoardUi, type BoardUiAction, type CreateTool } from '../boardUi';
 import { useLatest } from '../hooks/useLatest';
-import type { BoardEditor } from '../model/boardEditor';
-import { lineGeometry } from '../model/connectors';
-import { TYPE_DEFAULTS } from '../model/defaults';
-import { rectCenter, rectFromPoints, screenToWorld } from '../model/geometry';
-import type { ObjectStore } from '../model/objectStore';
-import { frameAt, frameMembershipPatches, hitTest, lookupIn, objectsInMarquee } from '../model/scene';
-import type { BoardObject, Point } from '../model/types';
+import {
+  frameAt,
+  frameMembershipPatches,
+  hitTest,
+  lineGeometry,
+  lookupIn,
+  objectsInMarquee,
+  rectCenter,
+  rectFromPoints,
+  screenToWorld,
+  TYPE_DEFAULTS,
+  type BoardEditor,
+  type BoardObject,
+  type ObjectStore,
+  type Point,
+} from '../model';
 import type { ViewportStore } from '../viewportStore';
 import type { Draft } from './DraftShape';
 import { isCommentBadge, objectIdOf } from './objectNames';

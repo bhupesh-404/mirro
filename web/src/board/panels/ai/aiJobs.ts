@@ -1,4 +1,4 @@
-import type { AiJob, AiJobEvent, AiJobStatus, AiJobType } from '../../../api/ai';
+import type { AiJob, AiJobEvent, AiJobStatus, AiJobType } from '../../../api';
 
 export const AI_JOB_TITLES: Record<AiJobType, string> = {
   cluster: 'Cluster sticky notes',

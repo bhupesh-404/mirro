@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_SCALE,
   cullArea,
-  rectContainsRect,
-  MIN_SCALE,
   fitViewport,
   gridGap,
+  MAX_SCALE,
+  MIN_SCALE,
   normalizeRect,
+  rectContainsRect,
   rectsIntersect,
   screenToWorld,
   unionRects,
@@ -14,7 +14,7 @@ import {
   worldToScreen,
   zoomAt,
   type Viewport,
-} from '../../../src/board/model/geometry';
+} from '../../../src/board/model';
 
 const vp: Viewport = { x: 100, y: -50, scale: 2 };
 

@@ -1,8 +1,7 @@
 import { Fragment, memo } from 'react';
 import { Group, Label, Layer, Path, Rect, Tag, Text } from 'react-konva';
 import type { Awareness } from 'y-protocols/awareness';
-import { lookupIn, objectBounds, type ObjectMap } from '../model/scene';
-import type { Point } from '../model/types';
+import { lookupIn, objectBounds, type ObjectMap, type Point } from '../model';
 import { usePeers } from '../sync/usePeers';
 import { FONT_FAMILY } from './textLayout';
 

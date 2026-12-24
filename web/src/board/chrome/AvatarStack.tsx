@@ -1,4 +1,4 @@
-import { Avatar } from '../../ui/Avatar';
+import { Avatar } from '../../ui';
 import { useBoard } from '../BoardContext';
 import { uniqueUsers } from '../sync/presence';
 import { usePeers } from '../sync/usePeers';

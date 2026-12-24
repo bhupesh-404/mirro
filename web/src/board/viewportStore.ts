@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Viewport } from './model/geometry';
+import type { Viewport } from './model';
 
 /**
  * The pan/zoom of this tab. It changes every frame while panning, so it lives in a tiny store: only the canvas

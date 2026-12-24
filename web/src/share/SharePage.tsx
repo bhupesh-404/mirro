@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ApiError, errorMessage } from '../api/http';
-import { queryKeys } from '../api/queryKeys';
-import { shareApi } from '../api/share';
-import { ROLE_LABELS } from '../ui/format';
-import { FullPageLoader, FullPageMessage } from '../ui/PageStatus';
+import { ApiError, errorMessage, queryKeys, shareApi } from '../api';
+import { FullPageLoader, FullPageMessage, ROLE_LABELS } from '../ui';
 
 /** /share/:token — shows what the link grants, then accepts it and opens the board. */
 export function SharePage() {

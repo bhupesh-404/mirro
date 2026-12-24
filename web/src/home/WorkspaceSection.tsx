@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { errorMessage } from '../api/http';
-import { queryKeys } from '../api/queryKeys';
-import { workspaceApi, type Workspace } from '../api/workspaces';
-import { ROLE_LABELS } from '../ui/format';
-import { InlineLoader } from '../ui/PageStatus';
+import { errorMessage, queryKeys, workspaceApi, type Workspace } from '../api';
+import { InlineLoader, ROLE_LABELS } from '../ui';
 import { BoardGrid } from './BoardGrid';
 import styles from './Home.module.css';
 import { InlineCreate } from './InlineCreate';

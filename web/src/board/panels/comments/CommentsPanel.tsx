@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { errorMessage } from '../../../api/http';
-import { InlineLoader } from '../../../ui/PageStatus';
+import { errorMessage } from '../../../api';
+import { InlineLoader } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import { useBoardObjects } from '../../hooks/useBoardObjects';
-import type { BoardObject } from '../../model/types';
+import type { BoardObject } from '../../model';
 import shared from '../Panels.module.css';
 import styles from './Comments.module.css';
 import { SidePanel } from '../SidePanel';

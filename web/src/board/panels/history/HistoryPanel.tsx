@@ -1,11 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RotateCcw, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { errorMessage } from '../../../api/http';
-import { queryKeys } from '../../../api/queryKeys';
-import { versionApi, type Version } from '../../../api/versions';
-import { formatDateTime, timeAgo } from '../../../ui/format';
-import { InlineLoader } from '../../../ui/PageStatus';
+import { errorMessage, queryKeys, versionApi, type Version } from '../../../api';
+import { formatDateTime, InlineLoader, timeAgo } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import shared from '../Panels.module.css';
 import styles from './History.module.css';

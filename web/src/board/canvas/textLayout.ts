@@ -1,4 +1,4 @@
-import type { BoardObject } from '../model/types';
+import type { BoardObject } from '../model';
 
 export const FONT_FAMILY = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 export const TEXT_COLOR = '#1F2937';

@@ -1,7 +1,7 @@
 import { History, MessageSquare, Share2, Sparkles, type LucideIcon } from 'lucide-react';
 import type { Dispatch } from 'react';
 import { NotificationsBell } from '../../notifications/NotificationsBell';
-import { Logo } from '../../ui/Logo';
+import { Logo } from '../../ui';
 import { useBoard } from '../BoardContext';
 import type { BoardUiAction, PanelId } from '../boardUi';
 import type { ConnectionState } from '../sync/connectionState';

@@ -1,8 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
-import { aiApi } from '../../../api/ai';
-import { errorMessage } from '../../../api/http';
-import { queryKeys } from '../../../api/queryKeys';
+import { aiApi, errorMessage, queryKeys } from '../../../api';
 import { useBoard } from '../../BoardContext';
 import { AI_JOB_TITLES, finishedJobsAmong } from './aiJobs';
 import { useAiJobsQuery } from './useAiJobs';

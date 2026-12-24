@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { boardApi } from '../api/boards';
-import { errorMessage } from '../api/http';
-import { queryKeys } from '../api/queryKeys';
-import { workspaceApi } from '../api/workspaces';
+import { boardApi, errorMessage, queryKeys, workspaceApi } from '../api';
 import { useCurrentUser } from '../auth/AuthProvider';
-import { InlineLoader } from '../ui/PageStatus';
+import { InlineLoader } from '../ui';
 import { AppHeader } from './AppHeader';
 import { BoardGrid } from './BoardGrid';
 import styles from './Home.module.css';

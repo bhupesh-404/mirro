@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Undo2 } from 'lucide-react';
-import { aiApi, type AiJob, type AiJobStatus } from '../../../api/ai';
-import { errorMessage } from '../../../api/http';
-import { queryKeys } from '../../../api/queryKeys';
-import { timeAgo } from '../../../ui/format';
+import { aiApi, errorMessage, queryKeys, type AiJob, type AiJobStatus } from '../../../api';
+import { timeAgo } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import shared from '../Panels.module.css';
 import styles from './Ai.module.css';

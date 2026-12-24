@@ -14,7 +14,7 @@ import {
   sortForRender,
   withFrameContents,
   type ObjectMap,
-} from '../../../src/board/model/scene';
+} from '../../../src/board/model';
 import { makeObject } from './testObjects';
 
 const frame = makeObject({ id: 'frame', type: 'frame', x: 0, y: 0, w: 600, h: 400, z: 9 });

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import { queryKeys } from '../api/queryKeys';
+import { queryKeys } from '../api';
 import styles from './Board.module.css';
 import { useBoard } from './BoardContext';
 import { boardUiReducer, initialBoardUi, type BoardUi, type BoardUiAction } from './boardUi';

@@ -1,9 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type * as Y from 'yjs';
-import type { BoardEditor } from '../model/boardEditor';
-import { worldToScreen, type Viewport } from '../model/geometry';
-import { shiftCaret } from '../model/textDiff';
-import type { BoardObject } from '../model/types';
+import { shiftCaret, worldToScreen, type BoardEditor, type BoardObject, type Viewport } from '../model';
 import styles from './Canvas.module.css';
 import { FONT_FAMILY, LINE_HEIGHT, TEXT_COLOR, textBoxFor } from './textLayout';
 

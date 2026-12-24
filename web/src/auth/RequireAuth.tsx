@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { FullPageLoader, FullPageMessage } from '../ui/PageStatus';
+import { FullPageLoader, FullPageMessage } from '../ui';
 import { useAuth } from './AuthProvider';
 
 /** Gate for signed-in routes; sends everyone else to /login and back here afterwards. */

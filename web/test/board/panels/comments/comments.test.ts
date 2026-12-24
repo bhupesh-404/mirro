@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Comment } from '../../../../src/api/comments';
+import type { Comment } from '../../../../src/api';
 import { activeMention, insertMention, mentionedUserIds, splitMentions } from '../../../../src/board/panels/comments/mentions';
 import { commentCountsByObject, threadRootOf, threadsFor } from '../../../../src/board/panels/comments/threads';
 

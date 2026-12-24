@@ -1,9 +1,6 @@
 import type Konva from 'konva';
 import { useMemo, useRef, type RefObject } from 'react';
-import type { BoardEditor } from '../model/boardEditor';
-import type { ObjectStore } from '../model/objectStore';
-import { settleMove, withFrameContents } from '../model/scene';
-import type { Point } from '../model/types';
+import { settleMove, withFrameContents, type BoardEditor, type ObjectStore, type Point } from '../model';
 
 type KonvaDragEvent = Konva.KonvaEventObject<DragEvent>;
 

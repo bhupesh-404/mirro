@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rectCenter, rectsIntersect, unionRects } from '../../../src/board/model/geometry';
-import { placeTemplate, TEMPLATES, templateObjects } from '../../../src/board/model/templates';
+import { placeTemplate, rectCenter, rectsIntersect, templateObjects, TEMPLATES, unionRects } from '../../../src/board/model';
 
 describe('templateObjects', () => {
   it('builds the retro frames in order', () => {

@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { BoardEditor } from '../../../src/board/model/boardEditor';
-import { ObjectStore, applyObjectChanges, changedObjectIds } from '../../../src/board/model/objectStore';
+import { applyObjectChanges, BoardEditor, changedObjectIds, objectsOf, ObjectStore, writeObject } from '../../../src/board/model';
 import { makeObject } from './testObjects';
-import { objectsOf, writeObject } from '../../../src/board/model/yObjects';
 
 /** A scheduler the test flushes by hand, standing in for requestAnimationFrame. */
 function manualScheduler() {

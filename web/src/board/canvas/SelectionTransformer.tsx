@@ -1,8 +1,7 @@
 import type Konva from 'konva';
 import { useEffect, useRef } from 'react';
 import { Transformer } from 'react-konva';
-import type { ObjectMap } from '../model/scene';
-import type { BoardObject, ObjectPatch } from '../model/types';
+import type { BoardObject, ObjectMap, ObjectPatch } from '../model';
 import type { NodeRegistry } from './nodeRegistry';
 import { SELECTION_COLOR } from './textLayout';
 

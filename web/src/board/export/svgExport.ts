@@ -1,8 +1,16 @@
 import { FONT_FAMILY, LINE_HEIGHT, TEXT_COLOR, textBoxFor } from '../canvas/textLayout';
-import { connectorSegment } from '../model/connectors';
-import { unionRects, type Size } from '../model/geometry';
-import { lookupIn, objectBounds, sortForRender, type ObjectMap } from '../model/scene';
-import type { BoardObject, ObjectLookup, Point } from '../model/types';
+import {
+  connectorSegment,
+  lookupIn,
+  objectBounds,
+  sortForRender,
+  unionRects,
+  type BoardObject,
+  type ObjectLookup,
+  type ObjectMap,
+  type Point,
+  type Size,
+} from '../model';
 
 /** Width in pixels of `text` at a font size; the browser version measures with a canvas. */
 export type MeasureText = (text: string, fontSize: number, bold: boolean) => number;

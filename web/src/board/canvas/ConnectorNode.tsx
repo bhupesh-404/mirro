@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Arrow, Group, Label, Tag, Text } from 'react-konva';
-import type { BoardObject } from '../model/types';
+import type { BoardObject } from '../model';
 import { OBJECT_NAME } from './objectNames';
 import { FONT_FAMILY, SELECTION_COLOR, TEXT_COLOR } from './textLayout';
 import type { DragHandlers } from './useObjectDrag';

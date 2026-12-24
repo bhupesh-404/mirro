@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { BoardEditor } from '../../../src/board/model/boardEditor';
-import type { BoardObject } from '../../../src/board/model/types';
-import { readObject, objectsOf } from '../../../src/board/model/yObjects';
+import { BoardEditor, objectsOf, readObject, type BoardObject } from '../../../src/board/model';
 
 function snapshot(doc: Y.Doc, id: string) {
   const map = objectsOf(doc).get(id);

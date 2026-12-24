@@ -6,12 +6,25 @@ import type { BoardUi, BoardUiAction } from '../boardUi';
 import { useBoardObjects } from '../hooks/useBoardObjects';
 import { useLatest } from '../hooks/useLatest';
 import { useSpaceHeld } from '../hooks/useSpaceHeld';
-import type { BoardEditor } from '../model/boardEditor';
-import { hasEditableText } from '../model/defaults';
-import { cullArea, gridGap, screenToWorld, visibleWorldRect, zoomAt, type Size, type Viewport } from '../model/geometry';
-import type { ObjectStore } from '../model/objectStore';
-import { connectorGeometryPatches, cullObjects, frameMembershipPatches, lookupIn, mergePatches, sortForRender } from '../model/scene';
-import type { ObjectPatch } from '../model/types';
+import {
+  connectorGeometryPatches,
+  cullArea,
+  cullObjects,
+  frameMembershipPatches,
+  gridGap,
+  hasEditableText,
+  lookupIn,
+  mergePatches,
+  screenToWorld,
+  sortForRender,
+  visibleWorldRect,
+  zoomAt,
+  type BoardEditor,
+  type ObjectPatch,
+  type ObjectStore,
+  type Size,
+  type Viewport,
+} from '../model';
 import { useViewport } from '../viewportStore';
 import styles from './Canvas.module.css';
 import { isRealDoubleClick, type Press } from './doubleClick';

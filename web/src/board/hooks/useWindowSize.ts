@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Size } from '../model/geometry';
+import type { Size } from '../model';
 
 let size: Size = { width: window.innerWidth, height: window.innerHeight };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AiJob, AiJobEvent } from '../../../../src/api/ai';
+import type { AiJob, AiJobEvent } from '../../../../src/api';
 import { AI_JOB_POLL_MS, aiJobsPollInterval, finishedJobsAmong, hasActiveJob, isFinished, mergeAiJobEvent } from '../../../../src/board/panels/ai/aiJobs';
 
 const job: AiJob = { id: 'j1', type: 'summary', status: 'queued', progress: 0, stage: null, result: null, error: null, userName: 'Ada', createdAt: 0 };
