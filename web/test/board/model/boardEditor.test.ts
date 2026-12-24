@@ -83,6 +83,17 @@ describe('BoardEditor', () => {
     expect(snapshot(mine, note.id)).toMatchObject({ x: 100, y: 50 });
   });
 
+  it('brings back the text of a note deleted right after typing', () => {
+    const doc = new Y.Doc();
+    const editor = new BoardEditor(doc, 'u1');
+    const [note] = editor.add([{ type: 'sticky' }]);
+    editor.setText(note.id, 'typed just now');
+    editor.remove([note.id]);
+
+    editor.undo();
+    expect(snapshot(doc, note.id)?.text).toBe('typed just now');
+  });
+
   it('keeps a whole gesture as one undo step, even with long pauses', async () => {
     const doc = new Y.Doc();
     const editor = new BoardEditor(doc, 'u1');

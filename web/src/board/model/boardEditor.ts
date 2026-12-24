@@ -89,8 +89,12 @@ export class BoardEditor {
     });
   }
 
-  /** Deletes objects and the connectors attached to them; objects inside a deleted frame stay, outside any frame. */
+  /**
+   * Deletes objects and the connectors attached to them; objects inside a deleted frame stay, outside any frame.
+   * Always an undo step of its own: undo cannot bring back text that was typed in the same step as the delete.
+   */
   remove(ids: Iterable<string>): void {
+    this.undoManager.stopCapturing();
     const doomed = new Set(ids);
     this.transact(() => {
       this.objects.forEach((map, id) => {
