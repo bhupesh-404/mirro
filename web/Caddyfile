@@ -1,20 +1,25 @@
 # One public address for everything.
 #   /api/*  -> Java API (SSE streams are flushed immediately)
-#   /ws     -> realtime CRDT engine (2 copies, WebSocket)
+#   /ws     -> realtime CRDT engine (WebSocket)
 #   /*      -> the built web app (single-page app fallback to index.html)
 # /internal/* is never routed to a backend: it falls through to the web app.
+#
+# The defaults fit infra/docker-compose.yml. Another host sets these:
+#   DOMAIN              the site address; ":8080" means plain HTTP behind the host's own HTTPS
+#   API_UPSTREAM        host:port of the API
+#   REALTIME_UPSTREAMS  host:port of each realtime copy, separated by spaces
 
 {$DOMAIN:localhost} {
 	encode zstd gzip
 
 	handle /api/* {
-		reverse_proxy api:8080 {
+		reverse_proxy {$API_UPSTREAM:api:8080} {
 			flush_interval -1
 		}
 	}
 
 	handle /ws* {
-		reverse_proxy realtime-1:1234 realtime-2:1234 {
+		reverse_proxy {$REALTIME_UPSTREAMS:realtime-1:1234 realtime-2:1234} {
 			lb_policy least_conn
 			fail_duration 10s
 		}

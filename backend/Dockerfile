@@ -1,6 +1,9 @@
 # Builds both Spring Boot apps once, then offers two runnable targets:
 #   docker build --target api    -t mirro-api    backend
 #   docker build --target worker -t mirro-worker backend
+# A host that cannot choose a target sets the build argument APP to "api" or "worker" instead.
+
+ARG APP=api
 
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
@@ -30,3 +33,5 @@ ENV JAVA_TOOL_OPTIONS="-Xmx256m -XX:+ExitOnOutOfMemoryError"
 COPY --from=build /src/worker/build/libs/worker.jar /app/app.jar
 EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
+FROM ${APP}

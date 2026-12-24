@@ -28,9 +28,9 @@ So the app only ever talks to its own origin. Start the API and the realtime eng
 
 ### Docker
 
-`Dockerfile` builds `dist/` and copies it into `/srv` of a `caddy:2` image. The Caddyfile comes from the infra
-(`infra/Caddyfile`); it must route `/api/*` to the API (with `flush_interval -1` so SSE is not buffered),
-`/ws` to the realtime engine, and fall back to `/index.html` for client routes (`try_files {path} /index.html`).
+`Dockerfile` builds `dist/` and copies it into `/srv` of a `caddy:2` image. The `Caddyfile` next to it routes
+`/api/*` to the API, `/ws` to the realtime engine and everything else to the web app. Its header lists the settings
+for other hosts.
 
 ## Features
 
