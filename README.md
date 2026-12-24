@@ -2,6 +2,8 @@
 
 A realtime whiteboard where many people edit the same canvas at once, with an AI facilitator built in.
 
+**Live app:** https://mirro-board.up.railway.app
+
 - **Edit together:** changes appear live, and edits made offline merge when you reconnect.
 - **Ask the AI:** group sticky notes into themes, turn a sentence into a diagram, or summarise the board with action items.
 
@@ -46,7 +48,7 @@ Password for all three: `mirro-demo-2026`. They share the board "Product retro".
 | `bob@mirro.test` | Editor |
 | `carol@mirro.test` | Viewer |
 
-Create them on a new server with `node scripts/create-demo-accounts.mjs --base https://<host>`.
+Sign in with them on the live app. To create them on another server, run `node scripts/create-demo-accounts.mjs --base https://<host>`.
 
 ## Test endpoints
 
@@ -83,6 +85,26 @@ This builds everything, opens one window per service and serves the app at http:
 If a setting is missing, the worker uses the stub and says why in its log.
 
 ## Deploy
+
+The same Docker images run on Railway or on your own server.
+
+### Railway (the live app)
+
+One project with five services. Each one builds from its folder in this repository.
+
+| Service | Root directory | Settings of its own |
+|---|---|---|
+| `Postgres` | Railway's PostgreSQL | None |
+| `realtime` | `/realtime` | `API_INTERNAL_URL` |
+| `api` | `/backend` | `APP=api`, `PORT=8080`, `REALTIME_INTERNAL_URL`, `PUBLIC_BASE_URL`, `AI_PROVIDER`, `EVAL_HOOKS_ENABLED=true` |
+| `worker` | `/backend` | `APP=worker`, `REALTIME_INTERNAL_URL` and the AI settings above |
+| `web` | `/web` | `DOMAIN=:8080`, `PORT=8080`, `API_UPSTREAM`, `REALTIME_UPSTREAMS` |
+
+- `realtime`, `api` and `worker` also need the `DATABASE_*` settings and `INTERNAL_SECRET`. `realtime` and `api` need `JWT_SECRET`.
+- Services reach each other at `<service>.railway.internal`. Only `web` has a public address.
+- There is one realtime copy, so Redis is not needed.
+
+### Your own server
 
 Everything runs on one Linux server with Docker Compose.
 
@@ -127,7 +149,7 @@ sudo netfilter-persistent save
 | AI, versions, comments, sharing | `node tests/smoke/features.mjs --base http://localhost:8080` |
 | Browser tests | `cd tests/e2e; npm install; npx playwright install chromium; npx playwright test` |
 
-The first three also run on GitHub on every push. The last four need the app running.
+GitHub runs the first three on every push. It also starts the full Docker setup and runs the AI, versions, comments and sharing checks on it. The last four need the app running.
 
 ## AI usage log
 
@@ -139,6 +161,7 @@ I planned and reviewed this project. AI wrote the implementation and helped me t
 | **2. Implementation** (21 to 23 Dec) | AI | Wrote the web client, API, AI worker, realtime engine and deployment files from that plan |
 | **3. Review and changes** (22 to 24 Dec) | Me, with AI making the edits | I reviewed the result and asked for changes: AI providers that can be swapped with one setting, Ollama support, web tests moved out of the source folder, one API file per feature, shared folders imported through one index file, and each shape and AI feature described in one place |
 | **4. Testing** (21 to 23 Dec) | AI, directed by me | Wrote and ran the automated tests, load tests and browser tests, and clicked through 38 cases in Chrome |
+| **5. Deployment** (24 Dec) | AI, directed by me | Put the app on Railway from my account and ran the tests again on the live link. I chose to host it there and entered the secret keys myself |
 
 **What testing found, and the fix**
 

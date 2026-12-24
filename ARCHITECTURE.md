@@ -135,7 +135,7 @@ For shapes, tests fail until every list agrees. For AI features, no AI provider 
 | PostgreSQL as the job queue | One less system to run, and jobs survive restarts | Event messages must stay small |
 | Snapshots plus small updates | Fast loads and full history | Compaction code to maintain |
 | Our own diagram layout | Small and easy to explain | Less polished than a layout library |
-| One server with Docker Compose | Cheap and always on | One machine to fail; we take nightly backups |
+| One copy of each service, as Docker images | Cheap, and the same images run on Railway (the live app) or on one server with Docker Compose | If one copy stops, its part is down until it restarts |
 
 ## Known limits
 
