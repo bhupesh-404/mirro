@@ -1,0 +1,37 @@
+{
+  "name": "mirro-realtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mirro realtime CRDT engine: Hocuspocus + Yjs board documents, persistence and internal HTTP API",
+  "type": "module",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hocuspocus/extension-redis": "^4.11.0",
+    "@hocuspocus/server": "^4.11.0",
+    "ioredis": "~5.6.1",
+    "jose": "^6.3.1",
+    "nanoid": "^6.0.2",
+    "pg": "^8.23.1",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "^4.11.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}
