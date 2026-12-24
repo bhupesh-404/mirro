@@ -110,7 +110,7 @@ function useCommentLink(loaded: boolean, dispatch: (action: BoardUiAction) => vo
   useEffect(() => {
     if (!commentId || !loaded || !comments.data) return;
     const root = threadRootOf(comments.data, commentId);
-    if (root?.objectId) actions.focusObjects([root.objectId]);
+    if (root?.objectId) actions.focusObjects([root.objectId], true);
     dispatch({ type: 'commentsOpened', objectId: root?.objectId ?? null, commentId });
     setParams(
       (current) => {

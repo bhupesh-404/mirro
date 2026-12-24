@@ -11,16 +11,21 @@ export function threadRootOf(comments: readonly Comment[], commentId: string): C
   return comment?.parentId ? comments.find((c) => c.id === comment.parentId) : comment;
 }
 
-/** Threads on one object, or board-level threads for `null`. Comments arrive oldest first, so order is kept. */
-export function threadsFor(comments: readonly Comment[], objectId: string | null): Thread[] {
+/** Every thread on the board. Comments arrive oldest first, so order is kept. */
+export function allThreads(comments: readonly Comment[]): Thread[] {
   const threads = new Map<string, Thread>();
   for (const comment of comments) {
-    if (!comment.parentId && comment.objectId === objectId) threads.set(comment.id, { root: comment, replies: [] });
+    if (!comment.parentId) threads.set(comment.id, { root: comment, replies: [] });
   }
   for (const comment of comments) {
     if (comment.parentId) threads.get(comment.parentId)?.replies.push(comment);
   }
   return [...threads.values()];
+}
+
+/** Threads on one object. */
+export function threadsFor(comments: readonly Comment[], objectId: string): Thread[] {
+  return allThreads(comments).filter((thread) => thread.root.objectId === objectId);
 }
 
 /** Number of comments in open (unresolved) threads, per object: the badge drawn on the canvas. */

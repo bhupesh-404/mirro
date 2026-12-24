@@ -1,5 +1,5 @@
 import { CheckCircle2, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { errorMessage, type Comment, type Member } from '../../../api';
 import { Avatar, timeAgo } from '../../../ui';
 import { useBoard } from '../../BoardContext';
@@ -13,9 +13,11 @@ interface CommentThreadProps {
   thread: Thread;
   members: readonly Member[];
   focusedCommentId: string | null;
+  /** Shown above the first comment. */
+  children?: ReactNode;
 }
 
-export function CommentThread({ thread, members, focusedCommentId }: CommentThreadProps) {
+export function CommentThread({ thread, members, focusedCommentId, children }: CommentThreadProps) {
   const { board, can } = useBoard();
   const { create, setResolved } = useCommentMutations(board.id);
   const [replying, setReplying] = useState(false);
@@ -26,6 +28,7 @@ export function CommentThread({ thread, members, focusedCommentId }: CommentThre
 
   return (
     <article className={styles.thread} data-resolved={root.resolved}>
+      {children}
       {[root, ...replies].map((comment) => (
         <CommentItem key={comment.id} comment={comment} members={members} focused={comment.id === focusedCommentId} />
       ))}

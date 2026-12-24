@@ -6,6 +6,38 @@
   font-size: 13px;
 }
 
+.target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.target > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.place {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.place {
+  cursor: pointer;
+}
+
+button.place:hover {
+  color: var(--primary);
+}
+
 .thread {
   display: flex;
   flex-direction: column;
@@ -92,19 +124,26 @@
   font-size: 12px;
 }
 
+/* Never over the text being typed: below it in a reply, above it in the box at the bottom of the panel. */
 .suggestions {
-  position: absolute;
-  z-index: 5;
-  bottom: calc(100% - 30px);
-  left: 0;
-  right: 0;
   margin: 0;
+  /* Clears the comment box, which stays at the bottom of the panel. */
+  scroll-margin-bottom: 180px;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
   list-style: none;
+}
+
+.stickyFooter .suggestions {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  scroll-margin-bottom: 0;
 }
 
 .suggestions button {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Comment } from '../../../../src/api';
 import { activeMention, insertMention, mentionedUserIds, splitMentions } from '../../../../src/board/panels/comments/mentions';
-import { commentCountsByObject, threadRootOf, threadsFor } from '../../../../src/board/panels/comments/threads';
+import { allThreads, commentCountsByObject, threadRootOf, threadsFor } from '../../../../src/board/panels/comments/threads';
 
 function comment(id: string, fields: Partial<Comment> = {}): Comment {
   return { id, objectId: null, parentId: null, authorId: 'u1', authorName: 'Ada', body: id, mentions: [], resolved: false, createdAt: 0, ...fields };
@@ -22,7 +22,14 @@ describe('threads', () => {
       ['t1', ['r1']],
       ['t2', ['r2']],
     ]);
-    expect(threadsFor(comments, null).map((t) => t.root.id)).toEqual(['board']);
+  });
+
+  it('lists every thread on the board, whatever it is on', () => {
+    expect(allThreads(comments).map((t) => [t.root.id, t.replies.length])).toEqual([
+      ['t1', 1],
+      ['t2', 1],
+      ['board', 0],
+    ]);
   });
 
   it('finds the thread root of a reply', () => {
@@ -46,7 +53,12 @@ describe('mentions', () => {
     expect(activeMention('hello @An', 9)).toEqual({ start: 6, query: 'An' });
     expect(activeMention('@', 1)).toEqual({ start: 0, query: '' });
     expect(activeMention('mail@example', 12)).toBeNull();
-    expect(activeMention('@Ann done', 9)).toBeNull();
+  });
+
+  it('keeps going over spaces, so a full name can be typed', () => {
+    expect(activeMention('ask @Anna Le', 12)).toEqual({ start: 4, query: 'Anna Le' });
+    expect(activeMention('at @ 5', 6)).toBeNull();
+    expect(activeMention('@Ann\nnext line', 14)).toBeNull();
   });
 
   it('inserts the chosen name and moves the caret after it', () => {

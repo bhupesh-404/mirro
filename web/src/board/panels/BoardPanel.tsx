@@ -17,7 +17,15 @@ export function BoardPanel({ ui, dispatch, actions, onAiJobStarted }: BoardPanel
   const close = () => dispatch({ type: 'panelClosed' });
   switch (ui.panel) {
     case 'comments':
-      return <CommentsPanel selection={ui.selection} focusedCommentId={ui.focusedCommentId} onClose={close} />;
+      return (
+        <CommentsPanel
+          selection={ui.selection}
+          focusedCommentId={ui.focusedCommentId}
+          onShowObject={(id) => actions.focusObjects([id])}
+          onShowAll={() => dispatch({ type: 'selected', ids: [] })}
+          onClose={close}
+        />
+      );
     case 'history':
       return <HistoryPanel onClose={close} />;
     case 'ai':

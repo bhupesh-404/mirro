@@ -11,9 +11,9 @@ export interface Mentionable {
   name: string;
 }
 
-/** The mention being typed at the caret, if any: an `@` at a word start followed by non-space characters. */
+/** The mention being typed at the caret, if any: an `@` at a word start and what follows it, spaces included (full names). */
 export function activeMention(text: string, caret: number): ActiveMention | null {
-  const match = /(^|\s)@([^\s@]*)$/.exec(text.slice(0, caret));
+  const match = /(^|\s)@((?:[^\s@][^@\n]*)?)$/.exec(text.slice(0, caret));
   return match ? { start: caret - match[2].length - 1, query: match[2] } : null;
 }
 

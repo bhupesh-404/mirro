@@ -19,6 +19,7 @@ import {
   type TemplateKind,
 } from './model';
 import { SHAPES } from './shapes';
+import { visibleArea } from './visibleArea';
 
 export interface BoardActions {
   undo(): void;
@@ -32,11 +33,12 @@ export interface BoardActions {
   zoomBy(factor: number): void;
   resetZoom(): void;
   fitToContent(): void;
-  focusObjects(ids: readonly string[]): void;
+  /** Selects the objects and brings them into view. Pass `panelOpen` when a side panel is about to open. */
+  focusObjects(ids: readonly string[], panelOpen?: boolean): void;
   insertTemplate(kind: TemplateKind): void;
   /** Adds a sticky note in the empty space nearest the middle of the view. */
   addVoiceNote(text: string): void;
-  /** World point at the centre of the window, where new content is placed. */
+  /** World point at the centre of the visible board, where new content is placed. */
   viewportCenter(): Point;
 }
 
@@ -53,14 +55,15 @@ export function useBoardActions(ui: BoardUi, dispatch: Dispatch<BoardUiAction>, 
       const objects = store.getSnapshot();
       return latest.current.ui.selection.flatMap((id) => objects.get(id) ?? []);
     };
-    const centre = () => viewportCenter(viewport.get(), latest.current.size);
-    const screenCentre = () => ({ x: latest.current.size.width / 2, y: latest.current.size.height / 2 });
-    const showBounds = (ids: Iterable<string>, padding: number) => {
+    const area = (panelOpen = latest.current.ui.panel !== null) => visibleArea(latest.current.size, panelOpen);
+    const centre = () => viewportCenter(viewport.get(), area());
+    const screenCentre = () => ({ x: area().width / 2, y: area().height / 2 });
+    const showBounds = (ids: Iterable<string>, padding: number, panelOpen?: boolean) => {
       store.flush();
       const objects = store.getSnapshot();
       const lookup = lookupIn(objects);
       const bounds = unionRects([...ids].flatMap((id) => (objects.has(id) ? [objectBounds(objects.get(id)!, lookup)] : [])));
-      if (bounds) viewport.set(fitViewport(bounds, latest.current.size, padding));
+      if (bounds) viewport.set(fitViewport(bounds, area(panelOpen), padding));
     };
 
     return {
@@ -95,8 +98,8 @@ export function useBoardActions(ui: BoardUi, dispatch: Dispatch<BoardUiAction>, 
         if (objects.size === 0) viewport.set({ x: 0, y: 0, scale: 1 });
         else showBounds(objects.keys(), 80);
       },
-      focusObjects(ids) {
-        showBounds(ids, FOCUS_PADDING);
+      focusObjects(ids, panelOpen) {
+        showBounds(ids, FOCUS_PADDING, panelOpen);
         dispatch({ type: 'selected', ids });
       },
       insertTemplate(kind) {

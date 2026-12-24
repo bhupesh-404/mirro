@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Member } from '../../../api';
 import styles from './Comments.module.css';
 import { activeMention, insertMention, mentionedUserIds, type ActiveMention } from './mentions';
@@ -22,11 +22,18 @@ export function CommentComposer({ members, placeholder, submitLabel, pending, au
   const [mention, setMention] = useState<ActiveMention | null>(null);
   const [highlighted, setHighlighted] = useState(0);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   const query = mention?.query.toLowerCase() ?? '';
   const suggestions = mention
     ? members.filter((m) => m.name.toLowerCase().includes(query) || m.email.toLowerCase().includes(query)).slice(0, MAX_SUGGESTIONS)
     : [];
+
+  // In a reply the list opens below the text, which can be past the end of the visible part of the panel.
+  const suggesting = suggestions.length > 0;
+  useEffect(() => {
+    if (suggesting) list.current?.scrollIntoView({ block: 'nearest' });
+  }, [suggesting]);
 
   const change = (text: string, caret: number) => {
     setBody(text);
@@ -55,7 +62,7 @@ export function CommentComposer({ members, placeholder, submitLabel, pending, au
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (suggestions.length > 0) {
+    if (suggesting) {
       const moves: Record<string, () => void> = {
         ArrowDown: () => setHighlighted((i) => (i + 1) % suggestions.length),
         ArrowUp: () => setHighlighted((i) => (i - 1 + suggestions.length) % suggestions.length),
@@ -89,8 +96,8 @@ export function CommentComposer({ members, placeholder, submitLabel, pending, au
         onChange={(event) => change(event.target.value, event.target.selectionStart)}
         onKeyDown={handleKeyDown}
       />
-      {suggestions.length > 0 && (
-        <ul className={styles.suggestions} role="listbox" aria-label="Mention someone">
+      {suggesting && (
+        <ul ref={list} className={styles.suggestions} role="listbox" aria-label="Mention someone">
           {suggestions.map((member, i) => (
             <li key={member.userId} role="option" aria-selected={i === highlighted}>
               <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => choose(member)}>
