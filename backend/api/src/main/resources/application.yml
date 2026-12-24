@@ -1,0 +1,39 @@
+# Environment variables follow contracts/CONTRACTS.md section 1.
+# JWT_SECRET and INTERNAL_SECRET have no default here: startup fails until they are set.
+# For local development run with SPRING_PROFILES_ACTIVE=local (see application-local.yml).
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mirro-api
+  r2dbc:
+    url: r2dbc:postgresql://${mirro.database.host}:${mirro.database.port}/${mirro.database.name}
+    username: ${mirro.database.user}
+    password: ${mirro.database.password}
+  # Flyway cannot use R2DBC, so it migrates over its own JDBC connection at startup.
+  flyway:
+    url: jdbc:postgresql://${mirro.database.host}:${mirro.database.port}/${mirro.database.name}
+    user: ${mirro.database.user}
+    password: ${mirro.database.password}
+
+mirro:
+  database:
+    host: ${DATABASE_HOST:localhost}
+    port: ${DATABASE_PORT:5432}
+    name: ${DATABASE_NAME:mirro}
+    user: ${DATABASE_USER:mirro}
+    password: ${DATABASE_PASSWORD:mirro}
+  jwt:
+    secret: ${JWT_SECRET:}
+  internal:
+    secret: ${INTERNAL_SECRET:}
+    realtime-url: ${REALTIME_INTERNAL_URL:http://localhost:1235}
+  api:
+    eval-hooks-enabled: ${EVAL_HOOKS_ENABLED:false}
+    public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  ai:
+    provider: ${AI_PROVIDER:}
+    rate-per-minute: ${AI_RATE_PER_MINUTE:5}
+    rate-per-day: ${AI_RATE_PER_DAY:50}

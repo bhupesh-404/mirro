@@ -1,0 +1,9 @@
+# Local development only. These secrets are public; never use this profile in production.
+# Both are 32+ characters: the realtime engine refuses shorter secrets.
+mirro:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-only-jwt-secret-0123456789abcdef}
+  internal:
+    secret: ${INTERNAL_SECRET:local-dev-only-internal-secret-0123456789}
+  api:
+    eval-hooks-enabled: ${EVAL_HOOKS_ENABLED:true}
