@@ -109,7 +109,7 @@ Defaults on create (when not given):
 
 `x` and `y` default to 0, `text` to `""`.
 
-The same table, with `fontSize`, is in [`shape-defaults.json`](shape-defaults.json). The web client and the realtime engine each keep their own copy, and a test on each side fails if it differs from that file.
+The same table, with `fontSize`, is in [`shape-defaults.json`](shape-defaults.json). The web client and the realtime engine each keep their own copy, and Java keeps the list of types. A test on each side fails if it differs from that file.
 
 Limits (REST and AI writes): numbers must be finite; `x`, `y`, `w`, `h` within ±1e7; `z` within ±1e12; `fontSize` 1-1000; `text` at most 20,000 characters. `frameId`, `from` and `to` are not checked against existing objects (a missing endpoint is drawn as a free end).
 
@@ -342,7 +342,7 @@ comments(id uuid pk, board_id uuid fk, object_id text null, parent_id uuid null 
          body text not null, mentions uuid[] not null default '{}', resolved boolean default false, created_at)
 notifications(id uuid pk, user_id uuid fk, board_id uuid fk, comment_id uuid fk null, type text, actor_id uuid null,
               preview text, read_at timestamptz null, created_at)
-ai_jobs(id uuid pk, board_id uuid fk, user_id uuid fk, type text check in (cluster,diagram,summary,critique),
+ai_jobs(id uuid pk, board_id uuid fk, user_id uuid fk, type text,   -- cluster, diagram, summary or critique: checked by the API, not the database (V3)
         status text check in (queued,running,succeeded,failed,undone), progress int default 0, stage text,
         input jsonb not null, result jsonb, undo_data jsonb, error text, created_at, started_at, finished_at,
         updated_at timestamptz default now())   -- updated_at: set by the claim and every progress save (V2)

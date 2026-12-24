@@ -137,7 +137,7 @@ I planned and reviewed this project. AI wrote the implementation and helped me t
 |---|---|---|
 | **1. Planning** (21 Dec) | Me, with AI drafting the documents | I set the scope and made the main choices: a reactive Spring Boot backend, a separate Node service for realtime sync, and one free server for hosting. AI wrote up the plan and the service contracts, and I reviewed them |
 | **2. Implementation** (21 to 23 Dec) | AI | Wrote the web client, API, AI worker, realtime engine and deployment files from that plan |
-| **3. Review and changes** (22 to 24 Dec) | Me, with AI making the edits | I reviewed the result and asked for changes: AI providers that can be swapped with one setting, Ollama support, web tests moved out of the source folder, one API file per feature, and shared folders imported through one index file |
+| **3. Review and changes** (22 to 24 Dec) | Me, with AI making the edits | I reviewed the result and asked for changes: AI providers that can be swapped with one setting, Ollama support, web tests moved out of the source folder, one API file per feature, shared folders imported through one index file, and each shape and AI feature described in one place |
 | **4. Testing** (21 to 23 Dec) | AI, directed by me | Wrote and ran the automated tests, load tests and browser tests, and clicked through 38 cases in Chrome |
 
 **What testing found, and the fix**

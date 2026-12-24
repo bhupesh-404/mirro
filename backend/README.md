@@ -7,7 +7,7 @@ is [`../contracts/CONTRACTS.md`](../contracts/CONTRACTS.md).
 |---|---|
 | `common` | Shared library: roles and enums, JWT signing/verification, the R2DBC entities and repositories both apps use, `RealtimeClient` (the realtime engine's internal API), `PgEventPublisher` / `PgEventListener` (PostgreSQL `NOTIFY` / `LISTEN`). Test fixtures: an embedded PostgreSQL for integration tests. |
 | `api` | The public REST API on port 8080 (`build/libs/api.jar`). Owns the database schema (Flyway, `api/src/main/resources/db/migration`). Never stores board objects: those live in the realtime engine. |
-| `worker` | The AI worker (`build/libs/worker.jar`). Claims queued AI jobs, asks the configured AI provider (Claude, Ollama or a deterministic stub; see ARCHITECTURE.md, "Pluggable AI providers"), lays out the result and applies it through the realtime engine. Port 8081 serves only `GET /health`. |
+| `worker` | The AI worker (`build/libs/worker.jar`). Claims queued AI jobs, asks the configured AI provider (Claude, Ollama or a deterministic stub; see ARCHITECTURE.md, "The AI facilitator"), lays out the result and applies it through the realtime engine. Port 8081 serves only `GET /health`. |
 | `devdb` | A real PostgreSQL 14 for local development, no Docker needed. |
 
 ## How a request flows
@@ -17,6 +17,7 @@ is [`../contracts/CONTRACTS.md`](../contracts/CONTRACTS.md).
 - **Board objects**: the API checks the role, then forwards to the realtime engine, which applies the change in one Yjs transaction.
 - **Live events**: services `pg_notify('mirro_events', json)`; the API holds one dedicated `LISTEN` connection and fans events out to SSE clients, with a `: ping` comment every 20 s.
 - **AI jobs**: the API inserts the job and `pg_notify('mirro_ai_jobs', id)` in one transaction. The worker listens and also polls every 2 s, claims with `FOR UPDATE SKIP LOCKED`, runs at most 2 jobs at once, publishes progress, and applies the result with a single `ai/apply` call (one undoable transaction). New frames and diagrams are placed in the nearest empty space.
+- **AI features**: one package each in the worker (`worker/feature/<name>`: prompt, answer, layout and offline answer) and one rules class each in the API (`api/ai/feature`: input checks and what undo reverses). Providers only have a general `ask` method, so a new feature never touches them.
 - **Worker restarts**: `JobRecovery` requeues this worker's unfinished jobs on shutdown and stale `running` jobs (30 s) at startup; jobs that reached the apply step (70%) are failed instead and stay undoable. The 5-minute sweep catches anything else.
 - **Missed events**: when the `LISTEN` connection comes back, every SSE stream gets a `resync` event so browsers refetch.
 - **Safety rules**: a board and a workspace always keep one owner (409); passwords are 8+ characters and at most 72 UTF-8 bytes; the AI rate limit holds a per-user advisory lock; internal routes match the decoded path `/internal/**`.

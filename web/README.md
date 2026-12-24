@@ -94,21 +94,27 @@ src/
   share/        /share/:token page
   notifications/ bell + list
   board/
-    model/      pure board logic: object schema and defaults, Yjs read/write, BoardEditor (all local edits),
+    shapes/     one file per shape: name, icon, shortcut, defaults, outline and text area
+    model/      pure board logic: object schema, Yjs read/write, BoardEditor (all local edits),
                 ObjectStore (Yjs -> immutable Map), geometry, connectors, scene (culling, hit test, frames),
                 text diff, templates
     sync/       BoardSession (Y.Doc + IndexedDB + Hocuspocus), connection state, presence
     canvas/     Konva stage, object and connector nodes, transformer, gestures, text editor overlay,
                 presence layer
     chrome/     toolbar, top bar, zoom controls, selection bar, menus
-    panels/     comments, history, AI, share
+    panels/     comments, history, AI (one file per AI feature in ai/features/), share
     export/     SVG built from object data, rasterised to PNG and PDF
 test/           unit tests, in the same folders as the code they test in src/
 ```
 
-**Imports.** `api`, `ui` and `board/model` each have an `index.ts`. Outside those folders, import from the folder
+**Imports.** `api`, `ui`, `board/model` and `board/shapes` each have an `index.ts`. Outside those folders, import from the folder
 (`from '../api'`), not from a file inside it, so files can move or split without touching the code that uses them.
 Inside the folder, import the file directly, which keeps circular imports out.
+
+**One description per shape.** The toolbar, shortcuts, canvas, drag preview, text editor, arrows, comments and exports all
+read `board/shapes/`. A shape's `outline` is a rectangle, an ellipse or a list of corner points, so a triangle needs no new
+drawing code. Connectors are the exception: they follow other shapes, so `ConnectorNode` and `model/connectors.ts` hold
+their geometry.
 
 **One writer.** Every change this browser makes goes through `BoardEditor`, and each method is one
 `doc.transact(fn, origin)` with this browser's own origin object. The `Y.UndoManager` tracks only that origin,

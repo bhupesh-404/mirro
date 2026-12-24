@@ -116,6 +116,17 @@ AI jobs  →  AiProvider (interface)  →  Claude | Ollama | Stub
 
 Each provider is its own package. Adding one, such as OpenAI, means adding a package; the AI jobs don't change. If settings are missing, the worker uses the offline stub and logs a warning.
 
+## Adding a shape or an AI feature
+
+Each is described in one place, and everything else reads from it.
+
+| To add | Write | Then add one line to |
+|---|---|---|
+| **A shape** | One file in `web/src/board/shapes/` with its name, icon, shortcut, defaults, outline and text area | The web list, the realtime engine, Java's `ObjectType` and `contracts/shape-defaults.json` |
+| **An AI feature** | A package in the worker (prompt, answer, offline answer), a rules class in the API and a file in the web AI panel | Java's `AiJobType`, the web request type and the web list |
+
+For shapes, tests fail until every list agrees. For AI features, no AI provider needs to change.
+
 ## Trade-offs
 
 | Choice | Why | Cost |
@@ -130,4 +141,3 @@ Each provider is its own package. Adding one, such as OpenAI, means adding a pac
 
 - **Run one AI worker for now.** With two, a restart of one could repeat a job the other is still running.
 - **API and AI edits all go to the first realtime copy.** To grow, they would be spread across copies by board.
-- **Adding a new shape or AI feature touches several files.** The next step is to define each in one place.
