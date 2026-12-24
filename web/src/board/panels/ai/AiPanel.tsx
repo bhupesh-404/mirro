@@ -8,7 +8,8 @@ import { InlineLoader } from '../../../ui/PageStatus';
 import { useBoard } from '../../BoardContext';
 import { useBoardObjects } from '../../hooks/useBoardObjects';
 import type { BoardActions } from '../../useBoardActions';
-import styles from '../Panels.module.css';
+import shared from '../Panels.module.css';
+import styles from './Ai.module.css';
 import { PanelSection, SidePanel } from '../SidePanel';
 import { AiJobCard } from './AiJobCard';
 import { useAiJobsQuery } from './useAiJobs';
@@ -50,7 +51,7 @@ export function AiPanel({ selection, actions, onClose, onJobStarted }: AiPanelPr
 
   return (
     <SidePanel title="AI facilitator" onClose={onClose}>
-      {!can.edit && <p className={styles.context}>Only editors can run the AI. You can follow jobs others start.</p>}
+      {!can.edit && <p className={shared.context}>Only editors can run the AI. You can follow jobs others start.</p>}
       {start.isError && <p className="alert">{startError(start.error)}</p>}
 
       <PanelSection title="Organise">
@@ -100,8 +101,8 @@ export function AiPanel({ selection, actions, onClose, onJobStarted }: AiPanelPr
       <PanelSection title="Jobs">
         {jobs.isPending && <InlineLoader label="Loading jobs…" />}
         {jobs.isError && <p className="alert">{errorMessage(jobs.error)}</p>}
-        {jobs.isSuccess && jobs.data.length === 0 && <p className={styles.empty}>No AI jobs on this board yet.</p>}
-        <ul className={styles.list}>
+        {jobs.isSuccess && jobs.data.length === 0 && <p className={shared.empty}>No AI jobs on this board yet.</p>}
+        <ul className={shared.list}>
           {jobs.data?.map((job) => (
             <AiJobCard key={job.id} job={job} onShow={actions.focusObjects} />
           ))}

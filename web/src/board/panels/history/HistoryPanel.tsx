@@ -7,7 +7,8 @@ import { versionApi, type Version } from '../../../api/versions';
 import { formatDateTime, timeAgo } from '../../../ui/format';
 import { InlineLoader } from '../../../ui/PageStatus';
 import { useBoard } from '../../BoardContext';
-import styles from '../Panels.module.css';
+import shared from '../Panels.module.css';
+import styles from './History.module.css';
 import { PanelSection, SidePanel } from '../SidePanel';
 
 const KIND_LABELS: Record<Version['kind'], string> = {
@@ -49,7 +50,7 @@ export function HistoryPanel({ onClose }: { onClose: () => void }) {
     <SidePanel title="Version history" onClose={onClose}>
       {can.edit && (
         <PanelSection>
-          <form className={styles.inlineForm} onSubmit={submit}>
+          <form className={shared.inlineForm} onSubmit={submit}>
             <label htmlFor="version-label" className="sr-only">
               Version name
             </label>
@@ -62,18 +63,18 @@ export function HistoryPanel({ onClose }: { onClose: () => void }) {
         </PanelSection>
       )}
 
-      {restore.isSuccess && <p className={styles.success}>Version restored for everyone on the board.</p>}
+      {restore.isSuccess && <p className={shared.success}>Version restored for everyone on the board.</p>}
       {restore.isError && <p className="alert">{errorMessage(restore.error)}</p>}
       {versions.isPending && <InlineLoader label="Loading versions…" />}
       {versions.isError && <p className="alert">{errorMessage(versions.error)}</p>}
       {versions.isSuccess && versions.data.length === 0 && (
-        <p className={styles.empty}>No versions yet. The board is saved automatically as people edit; save a named version to mark a milestone.</p>
+        <p className={shared.empty}>No versions yet. The board is saved automatically as people edit; save a named version to mark a milestone.</p>
       )}
 
-      <ol className={styles.list}>
+      <ol className={shared.list}>
         {versions.data?.map((version) => (
-          <li key={version.id} className={styles.card}>
-            <div className={styles.cardHeader}>
+          <li key={version.id} className={shared.card}>
+            <div className={shared.cardHeader}>
               <strong>{version.label || KIND_LABELS[version.kind]}</strong>
               <span className="badge">{KIND_LABELS[version.kind]}</span>
             </div>
@@ -84,7 +85,7 @@ export function HistoryPanel({ onClose }: { onClose: () => void }) {
               (confirmingId === version.id ? (
                 <div className={styles.confirm}>
                   <p>Restore this version? Everyone on the board will see it at once. You can restore a newer version to go back.</p>
-                  <div className={styles.row}>
+                  <div className={shared.row}>
                     <button type="button" className="btn btn-primary btn-sm" disabled={restore.isPending} onClick={() => restore.mutate(version.id)}>
                       {restore.isPending ? 'Restoring…' : 'Restore'}
                     </button>

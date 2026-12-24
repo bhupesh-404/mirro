@@ -1,0 +1,136 @@
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.thread[data-resolved='true'] {
+  background: var(--surface-muted);
+  opacity: 0.75;
+}
+
+.comment {
+  display: flex;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+}
+
+.comment[data-focused='true'] {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.commentBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.commentMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.deleteComment {
+  margin-left: auto;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.deleteComment:hover {
+  color: var(--danger);
+}
+
+.commentText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mention {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.threadActions {
+  display: flex;
+  gap: 4px;
+  margin-left: 30px;
+}
+
+.composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hint {
+  margin-right: auto;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% - 30px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+}
+
+.suggestions button {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestions [aria-selected='true'] button,
+.suggestions button:hover {
+  background: var(--primary-soft);
+}
+
+.stickyFooter {
+  position: sticky;
+  bottom: -16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto -18px -16px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}

@@ -6,7 +6,7 @@ import { errorMessage } from '../../../api/http';
 import { Avatar } from '../../../ui/Avatar';
 import { timeAgo } from '../../../ui/format';
 import { useBoard } from '../../BoardContext';
-import styles from '../Panels.module.css';
+import styles from './Comments.module.css';
 import { CommentComposer } from './CommentComposer';
 import { splitMentions } from './mentions';
 import type { Thread } from './threads';

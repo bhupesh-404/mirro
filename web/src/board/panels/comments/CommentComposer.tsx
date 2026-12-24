@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { Member } from '../../../api/boards';
-import styles from '../Panels.module.css';
+import styles from './Comments.module.css';
 import { activeMention, insertMention, mentionedUserIds, type ActiveMention } from './mentions';
 
 const MAX_SUGGESTIONS = 6;

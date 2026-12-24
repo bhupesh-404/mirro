@@ -5,7 +5,8 @@ import { errorMessage } from '../../../api/http';
 import { queryKeys } from '../../../api/queryKeys';
 import { timeAgo } from '../../../ui/format';
 import { useBoard } from '../../BoardContext';
-import styles from '../Panels.module.css';
+import shared from '../Panels.module.css';
+import styles from './Ai.module.css';
 import { AI_JOB_TITLES } from './aiJobs';
 
 const STATUS: Record<AiJobStatus, { label: string; tone: string }> = {
@@ -34,8 +35,8 @@ export function AiJobCard({ job, onShow }: AiJobCardProps) {
   const placed = [...(job.result?.frameIds ?? []), ...(job.result?.frameId ? [job.result.frameId] : [])];
 
   return (
-    <li className={styles.card}>
-      <div className={styles.cardHeader}>
+    <li className={shared.card}>
+      <div className={shared.cardHeader}>
         <strong>{AI_JOB_TITLES[job.type]}</strong>
         <span className={`badge ${status.tone}`}>{status.label}</span>
       </div>
@@ -55,7 +56,7 @@ export function AiJobCard({ job, onShow }: AiJobCardProps) {
       {job.status === 'succeeded' && job.result && <JobResult job={job} />}
 
       {job.status === 'succeeded' && (placed.length > 0 || can.edit) && (
-        <div className={styles.row}>
+        <div className={shared.row}>
           {placed.length > 0 && (
             <button type="button" className="btn btn-sm" onClick={() => onShow(placed)}>
               Show on board

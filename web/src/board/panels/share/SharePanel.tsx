@@ -9,7 +9,8 @@ import { Avatar } from '../../../ui/Avatar';
 import { ROLE_LABELS } from '../../../ui/format';
 import { InlineLoader } from '../../../ui/PageStatus';
 import { useBoard } from '../../BoardContext';
-import styles from '../Panels.module.css';
+import shared from '../Panels.module.css';
+import styles from './Share.module.css';
 import { PanelSection, SidePanel } from '../SidePanel';
 
 const LINK_ROLES: ShareRole[] = ['editor', 'commenter', 'viewer'];
@@ -44,7 +45,7 @@ export function SharePanel({ onClose }: { onClose: () => void }) {
       {error && <p className="alert">{errorMessage(error)}</p>}
 
       <PanelSection title="Invite with a link">
-        <div className={styles.inlineForm}>
+        <div className={shared.inlineForm}>
           <label htmlFor="link-role" className="sr-only">
             Role for people who open the link
           </label>
@@ -59,9 +60,9 @@ export function SharePanel({ onClose }: { onClose: () => void }) {
             <Link2 size={15} /> Create link
           </button>
         </div>
-        {createLink.isSuccess && <p className={styles.success}>Link created and copied to your clipboard.</p>}
+        {createLink.isSuccess && <p className={shared.success}>Link created and copied to your clipboard.</p>}
         {links.isPending && <InlineLoader />}
-        <ul className={styles.list}>
+        <ul className={shared.list}>
           {links.data?.map((link) => (
             <li key={link.token} className={styles.linkRow}>
               <span className="badge badge-primary">{ROLE_LABELS[link.role]}</span>
@@ -79,7 +80,7 @@ export function SharePanel({ onClose }: { onClose: () => void }) {
 
       <PanelSection title="People with access">
         {members.isPending && <InlineLoader />}
-        <ul className={styles.list}>
+        <ul className={shared.list}>
           {members.data?.map((member) => (
             <li key={member.userId} className={styles.memberRow}>
               <Avatar userId={member.userId} name={member.name} size={28} />

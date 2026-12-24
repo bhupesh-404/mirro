@@ -1,0 +1,39 @@
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.linkUrl {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.memberRow select {
+  width: 120px;
+  height: 32px;
+}
+
+.memberName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.memberName :global(.muted) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

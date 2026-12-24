@@ -4,7 +4,8 @@ import { InlineLoader } from '../../../ui/PageStatus';
 import { useBoard } from '../../BoardContext';
 import { useBoardObjects } from '../../hooks/useBoardObjects';
 import type { BoardObject } from '../../model/types';
-import styles from '../Panels.module.css';
+import shared from '../Panels.module.css';
+import styles from './Comments.module.css';
 import { SidePanel } from '../SidePanel';
 import { CommentComposer } from './CommentComposer';
 import { CommentThread } from './CommentThread';
@@ -44,7 +45,7 @@ export function CommentsPanel({ selection, focusedCommentId, onClose }: Comments
 
   return (
     <SidePanel title="Comments" onClose={onClose}>
-      <div className={styles.context}>
+      <div className={shared.context}>
         {target ? (
           <>
             On {TYPE_NAMES[target.type]} <strong>{describe(target)}</strong>
@@ -62,7 +63,7 @@ export function CommentsPanel({ selection, focusedCommentId, onClose }: Comments
 
       {comments.isPending && <InlineLoader label="Loading comments…" />}
       {comments.isError && <p className="alert">{errorMessage(comments.error)}</p>}
-      {comments.isSuccess && visible.length === 0 && <p className={styles.empty}>No comments yet.{can.comment && ' Start the conversation below.'}</p>}
+      {comments.isSuccess && visible.length === 0 && <p className={shared.empty}>No comments yet.{can.comment && ' Start the conversation below.'}</p>}
       {visible.map((thread) => (
         <CommentThread key={thread.root.id} thread={thread} members={members} focusedCommentId={focusedCommentId} />
       ))}
@@ -79,7 +80,7 @@ export function CommentsPanel({ selection, focusedCommentId, onClose }: Comments
           />
         </div>
       ) : (
-        <p className={styles.empty}>Viewers can read comments but not write them.</p>
+        <p className={shared.empty}>Viewers can read comments but not write them.</p>
       )}
     </SidePanel>
   );
