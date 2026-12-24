@@ -29,7 +29,8 @@
 
 .topBar {
   position: absolute;
-  z-index: 10;
+  /* Above the side panels (15), so its menus open over them. */
+  z-index: 16;
   top: 12px;
   right: 12px;
   left: 12px;
