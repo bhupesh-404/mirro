@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
-import { shareApi } from '../api/endpoints';
 import { ApiError, errorMessage } from '../api/http';
 import { queryKeys } from '../api/queryKeys';
+import { shareApi } from '../api/share';
 import { ROLE_LABELS } from '../ui/format';
 import { FullPageLoader, FullPageMessage } from '../ui/PageStatus';
 

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
-import { authApi } from '../api/endpoints';
+import { authApi } from '../api/auth';
 import { ApiError, errorMessage } from '../api/http';
 import styles from './Auth.module.css';
 import { AuthLayout, Field } from './AuthLayout';

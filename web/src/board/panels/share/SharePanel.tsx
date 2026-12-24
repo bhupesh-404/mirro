@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Link2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { boardApi } from '../../../api/endpoints';
+import { boardApi } from '../../../api/boards';
+import type { Role, ShareRole } from '../../../api/common';
 import { errorMessage } from '../../../api/http';
 import { queryKeys } from '../../../api/queryKeys';
-import type { Role, ShareRole } from '../../../api/types';
 import { Avatar } from '../../../ui/Avatar';
 import { ROLE_LABELS } from '../../../ui/format';
 import { InlineLoader } from '../../../ui/PageStatus';

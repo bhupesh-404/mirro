@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { aiApi } from '../../../api/endpoints';
+import { aiApi } from '../../../api/ai';
 import { queryKeys } from '../../../api/queryKeys';
 import { aiJobsPollInterval } from './aiJobs';
 

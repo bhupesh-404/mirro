@@ -1,5 +1,4 @@
-import { authApi } from '../api/endpoints';
-import type { AppConfig } from '../api/types';
+import { authApi, type AppConfig } from '../api/auth';
 import { backoffDelay } from '../lib/backoff';
 import { saveTabToken } from './tokenStore';
 

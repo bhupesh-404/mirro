@@ -88,7 +88,7 @@ So the app only ever talks to its own origin. Start the API and the realtime eng
 
 ```
 src/
-  api/          fetch client, contract types, endpoints, query keys, SSE hook
+  api/          fetch client, one file per feature with its calls and types, query keys, SSE hook
   auth/         token storage, eval link token, AuthProvider, login/signup pages, route guard
   home/         workspaces and boards
   share/        /share/:token page

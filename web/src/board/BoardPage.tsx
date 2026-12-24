@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { boardApi } from '../api/endpoints';
+import { boardApi } from '../api/boards';
 import { ApiError, errorMessage } from '../api/http';
 import { queryKeys } from '../api/queryKeys';
 import { useCurrentUser } from '../auth/AuthProvider';

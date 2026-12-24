@@ -1,4 +1,4 @@
-import type { Comment } from '../../../api/types';
+import type { Comment } from '../../../api/comments';
 
 export interface Thread {
   root: Comment;

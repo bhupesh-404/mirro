@@ -1,5 +1,7 @@
 import { createContext, use } from 'react';
-import type { Board, Role, User } from '../api/types';
+import type { User } from '../api/auth';
+import type { Board } from '../api/boards';
+import type { Role } from '../api/common';
 import type { NoticeStore } from './notices';
 import type { BoardSession } from './sync/BoardSession';
 import type { ViewportStore } from './viewportStore';

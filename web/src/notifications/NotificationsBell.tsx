@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AtSign, Bell, CornerDownRight } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { notificationApi } from '../api/endpoints';
+import { notificationApi, type AppNotification } from '../api/notifications';
 import { queryKeys } from '../api/queryKeys';
-import type { AppNotification } from '../api/types';
 import { streamUrl, useEventStream } from '../api/useEventStream';
 import { useCurrentUser } from '../auth/AuthProvider';
 import { Dropdown } from '../ui/Dropdown';

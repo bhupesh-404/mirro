@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { boardApi, workspaceApi } from '../api/endpoints';
+import { boardApi } from '../api/boards';
 import { errorMessage } from '../api/http';
 import { queryKeys } from '../api/queryKeys';
+import { workspaceApi } from '../api/workspaces';
 import { useCurrentUser } from '../auth/AuthProvider';
 import { InlineLoader } from '../ui/PageStatus';
 import { AppHeader } from './AppHeader';

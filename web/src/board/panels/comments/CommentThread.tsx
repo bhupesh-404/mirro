@@ -1,7 +1,8 @@
 import { CheckCircle2, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { Member } from '../../../api/boards';
+import type { Comment } from '../../../api/comments';
 import { errorMessage } from '../../../api/http';
-import type { Comment, Member } from '../../../api/types';
 import { Avatar } from '../../../ui/Avatar';
 import { timeAgo } from '../../../ui/format';
 import { useBoard } from '../../BoardContext';
