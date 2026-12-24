@@ -12,7 +12,8 @@ const FOREIGN_KEY_VIOLATION = "23503";
 
 /**
  * BoardStore on PostgreSQL. The tables `board_updates` and `board_snapshots` are created by the API's
- * Flyway migrations (contract section 9); this engine only reads and writes rows.
+ * Flyway migrations (contract section 9); this engine only reads and writes rows. Saving an edit also moves
+ * the board's `updated_at`, the "edited ... ago" of the home page.
  *
  * Deleting a board (through the API) deletes its row in `boards` and, by cascade, all its update and
  * snapshot rows. A later insert for that board then violates the foreign key; when the board row is indeed
@@ -67,7 +68,8 @@ export class PgBoardStore implements BoardStore {
   async appendUpdate(boardId: string, data: Uint8Array): Promise<number> {
     try {
       const result = await this.pool.query(
-        "INSERT INTO board_updates (board_id, data, created_at) VALUES ($1, $2, now()) RETURNING id",
+        `WITH edited AS (UPDATE boards SET updated_at = now() WHERE id = $1)
+         INSERT INTO board_updates (board_id, data, created_at) VALUES ($1, $2, now()) RETURNING id`,
         [boardId, toBuffer(data)],
       );
       return Number(result.rows[0].id);

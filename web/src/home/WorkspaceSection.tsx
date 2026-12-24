@@ -9,7 +9,12 @@ import { InlineCreate } from './InlineCreate';
 export function WorkspaceSection({ workspace }: { workspace: Workspace }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const boards = useQuery({ queryKey: queryKeys.workspaceBoards(workspace.id), queryFn: () => workspaceApi.boards(workspace.id) });
+  const boards = useQuery({
+    queryKey: queryKeys.workspaceBoards(workspace.id),
+    queryFn: () => workspaceApi.boards(workspace.id),
+    // Coming back from a board, its last-edited time has changed.
+    refetchOnMount: 'always',
+  });
   const createBoard = useMutation({
     mutationFn: (title: string) => workspaceApi.createBoard(workspace.id, title),
     onSuccess: (board) => {

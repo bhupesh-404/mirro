@@ -12,7 +12,7 @@ export function HomePage() {
   const { user } = useCurrentUser();
   const queryClient = useQueryClient();
   const workspaces = useQuery({ queryKey: queryKeys.workspaces, queryFn: workspaceApi.list });
-  const shared = useQuery({ queryKey: queryKeys.sharedBoards, queryFn: boardApi.shared });
+  const shared = useQuery({ queryKey: queryKeys.sharedBoards, queryFn: boardApi.shared, refetchOnMount: 'always' });
   const createWorkspace = useMutation({
     mutationFn: workspaceApi.create,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.workspaces }),

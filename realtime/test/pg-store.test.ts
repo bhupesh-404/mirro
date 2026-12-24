@@ -9,8 +9,8 @@ function storeWith(insertError: Error, boardExists: boolean) {
   const queries: string[] = [];
   const pool = {
     query: async (sql: string) => {
-      queries.push(sql.trim().split(/\s+/).slice(0, 3).join(" "));
-      if (sql.trim().startsWith("INSERT")) throw insertError;
+      queries.push(/INSERT INTO \w+|SELECT 1 FROM/.exec(sql)?.[0] ?? sql);
+      if (sql.includes("INSERT INTO")) throw insertError;
       if (sql.startsWith("SELECT 1 FROM boards")) return { rows: boardExists ? [{ "?column?": 1 }] : [] };
       throw new Error(`unexpected query ${sql}`);
     },

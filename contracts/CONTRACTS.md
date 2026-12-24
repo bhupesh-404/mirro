@@ -332,7 +332,7 @@ Called on every WebSocket connect (granted roles cached 10 s) and every 15 s per
 users(id uuid pk, email text unique not null, name text not null, password_hash text not null, created_at timestamptz)
 workspaces(id uuid pk, name text not null, owner_id uuid fk users, created_at timestamptz)
 workspace_members(workspace_id uuid fk, user_id uuid fk, role text check in (owner,editor,commenter,viewer), pk(workspace_id,user_id))
-boards(id uuid pk, workspace_id uuid fk, title text not null, created_by uuid fk users, created_at, updated_at)
+boards(id uuid pk, workspace_id uuid fk, title text not null, created_by uuid fk users, created_at, updated_at)   -- updated_at: also set by realtime with every saved edit
 board_members(board_id uuid fk, user_id uuid fk, role text check, pk(board_id,user_id))
 share_links(token text pk, board_id uuid fk, role text check in (editor,commenter,viewer), created_by uuid fk, created_at, revoked boolean default false)
 board_updates(id bigserial pk, board_id uuid fk, data bytea not null, created_at)            -- written by realtime
@@ -352,7 +352,7 @@ All foreign keys to boards use `ON DELETE CASCADE`. Indexes: `board_updates(boar
 A fixed system user `00000000-0000-0000-0000-0000000000a1` ("Mirro AI", unusable password hash) authors AI critique comments.
 
 Storage rules (realtime engine):
-- Updates are batched per board about once a second: `Y.mergeUpdates(pending)` -> one `board_updates` row.
+- Updates are batched per board about once a second: `Y.mergeUpdates(pending)` -> one `board_updates` row, which also sets `boards.updated_at`.
 - Load = newest snapshot + `board_updates` with `id > upto_update_id`, in id order.
 - Compaction: when a board has more than 500 update rows since its newest snapshot, or 10 minutes have passed with new rows, write a snapshot (`kind='auto'`) of the full state, then delete rows with `id <= upto_update_id`. Keep the newest 30 `auto` snapshots per board and every `manual` one.
 - Restore: build the old document in memory and write the difference into the live document as one transaction (`restore:<userId>`), so it syncs and is undoable.
