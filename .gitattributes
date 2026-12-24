@@ -1,0 +1,7 @@
+# Keep line endings stable whatever the committer's core.autocrlf is.
+* text=auto
+# Shell scripts must stay LF, or Linux (CI, Docker builds) fails with "sh\r: not found".
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary

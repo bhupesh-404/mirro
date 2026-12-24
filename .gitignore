@@ -1,0 +1,34 @@
+# Private planning notes (brief, plan, journal) never go public
+planning/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Java / Gradle
+.gradle/
+build/
+out/
+*.class
+.kotlin/
+
+# Local dev database (backend/devdb)
+.devdb/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
