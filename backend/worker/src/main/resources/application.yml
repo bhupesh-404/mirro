@@ -1,0 +1,46 @@
+# Environment variables follow contracts/CONTRACTS.md section 1.
+# INTERNAL_SECRET has no default here: startup fails until it is set.
+# For local development run with SPRING_PROFILES_ACTIVE=local (see application-local.yml).
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mirro-worker
+  r2dbc:
+    url: r2dbc:postgresql://${mirro.database.host}:${mirro.database.port}/${mirro.database.name}
+    username: ${mirro.database.user}
+    password: ${mirro.database.password}
+
+# The web server only serves GET /health.
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+
+mirro:
+  database:
+    host: ${DATABASE_HOST:localhost}
+    port: ${DATABASE_PORT:5432}
+    name: ${DATABASE_NAME:mirro}
+    user: ${DATABASE_USER:mirro}
+    password: ${DATABASE_PASSWORD:mirro}
+  internal:
+    secret: ${INTERNAL_SECRET:}
+    realtime-url: ${REALTIME_INTERNAL_URL:http://localhost:1235}
+  ai:
+    # Which provider runs the AI jobs: claude, ollama or stub (empty = stub). Each provider has its own block.
+    provider: ${AI_PROVIDER:}
+    rate-per-minute: ${AI_RATE_PER_MINUTE:5}
+    rate-per-day: ${AI_RATE_PER_DAY:50}
+    claude:
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${CLAUDE_MODEL:${AI_MODEL:claude-opus-5-5}}
+    ollama:
+      # Ollama Cloud by default; point it at http://localhost:11434 for a local Ollama (no key needed).
+      api-key: ${OLLAMA_API_KEY:}
+      base-url: ${OLLAMA_BASE_URL:https://ollama.com}
+      model: ${OLLAMA_MODEL:}

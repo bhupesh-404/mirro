@@ -1,0 +1,4 @@
+# Local development only. This secret is public; never use this profile in production.
+mirro:
+  internal:
+    secret: ${INTERNAL_SECRET:local-dev-only-internal-secret-0123456789}
