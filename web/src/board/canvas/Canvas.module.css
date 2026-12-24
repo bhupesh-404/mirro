@@ -1,0 +1,36 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #f8f9fb;
+  background-image: radial-gradient(circle, #cfd5de 1.1px, transparent 1.2px);
+  touch-action: none;
+  user-select: none;
+}
+
+.canvas[data-cursor='grab'] {
+  cursor: grab;
+}
+
+.canvas[data-cursor='grabbing'] {
+  cursor: grabbing;
+}
+
+.canvas[data-cursor='crosshair'] {
+  cursor: crosshair;
+}
+
+.textEditor {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: #4f46e5;
+}
