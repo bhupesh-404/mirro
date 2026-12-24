@@ -78,8 +78,9 @@ services:
     env_file: ../.env
     ports:
       - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      # Set HTTPS_PORT only where 443 is taken; public HTTPS certificates need 443.
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
     volumes:
       - caddy_data:/data
       - caddy_config:/config

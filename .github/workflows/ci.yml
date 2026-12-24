@@ -64,6 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and start every service
+        # Port 8443: on some of its machines GitHub runs its own proxy on 443 (actions/runner-images#15496).
         run: |
           cp .env.example .env
           {
@@ -71,15 +72,16 @@ jobs:
             echo "JWT_SECRET=$(openssl rand -hex 32)"
             echo "INTERNAL_SECRET=$(openssl rand -hex 32)"
             echo "DOMAIN=localhost"
-            echo "PUBLIC_BASE_URL=https://localhost"
+            echo "HTTPS_PORT=8443"
+            echo "PUBLIC_BASE_URL=https://localhost:8443"
           } >> .env
           docker compose -f infra/docker-compose.yml --env-file .env up -d --build
       - name: Run the feature checks through Caddy
         env:
           NODE_TLS_REJECT_UNAUTHORIZED: "0"
         run: |
-          timeout 120 sh -c 'until curl -ksf https://localhost/api/health; do sleep 2; done'
-          node tests/smoke/features.mjs --base https://localhost
+          timeout 120 sh -c 'until curl -ksf https://localhost:8443/api/health; do sleep 2; done'
+          node tests/smoke/features.mjs --base https://localhost:8443
       - name: Show the logs
         if: failure()
         run: docker compose -f infra/docker-compose.yml --env-file .env logs --tail 80
