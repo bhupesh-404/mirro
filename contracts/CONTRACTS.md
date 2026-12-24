@@ -109,6 +109,8 @@ Defaults on create (when not given):
 
 `x` and `y` default to 0, `text` to `""`.
 
+The same table, with `fontSize`, is in [`shape-defaults.json`](shape-defaults.json). The web client and the realtime engine each keep their own copy, and a test on each side fails if it differs from that file.
+
 Limits (REST and AI writes): numbers must be finite; `x`, `y`, `w`, `h` within ±1e7; `z` within ±1e12; `fontSize` 1-1000; `text` at most 20,000 characters. `frameId`, `from` and `to` are not checked against existing objects (a missing endpoint is drawn as a free end).
 
 ### JSON form of an object (REST and internal API)

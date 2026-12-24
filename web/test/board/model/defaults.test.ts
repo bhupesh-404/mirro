@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import contract from '../../../../contracts/shape-defaults.json';
 import { TYPE_DEFAULTS, newObject } from '../../../src/board/model/defaults';
 import { OBJECT_TYPES } from '../../../src/board/model/types';
 
@@ -9,10 +10,8 @@ describe('newObject', () => {
     expect(object.id).toHaveLength(21);
   });
 
-  it('matches the contract table', () => {
-    expect(TYPE_DEFAULTS.sticky).toMatchObject({ w: 200, h: 200, fill: '#FFE58F', stroke: '#E0C35C', fontSize: 18 });
-    expect(TYPE_DEFAULTS.frame).toMatchObject({ w: 640, h: 420, fill: '#F8FAFC', stroke: '#94A3B8', fontSize: 20 });
-    expect(TYPE_DEFAULTS.connector).toMatchObject({ w: 120, h: 0, stroke: '#1F2937' });
+  it('uses the shape defaults from the contract, like the realtime engine', () => {
+    expect(TYPE_DEFAULTS).toEqual(contract);
   });
 
   it('lets the caller override any default', () => {
