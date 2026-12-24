@@ -53,13 +53,13 @@ public class BoardService {
 
     public Mono<BoardResDto> get(UUID boardId, UUID userId) {
         return boardAccessService.requireRole(boardId, userId, Role.VIEWER)
-                .zipWith(boardRepository.findById(boardId))
+                .zipWhen(role -> findBoard(boardId))
                 .map(roleAndBoard -> toBoardRes(roleAndBoard.getT2(), roleAndBoard.getT1()));
     }
 
     public Mono<BoardResDto> rename(UUID boardId, UUID userId, BoardRequestDto request) {
         return boardAccessService.requireRole(boardId, userId, Role.OWNER)
-                .then(boardRepository.findById(boardId))
+                .then(findBoard(boardId))
                 .doOnNext(board -> {
                     board.setTitle(request.getTitle().trim());
                     board.setUpdatedAt(Instant.now());
@@ -112,6 +112,11 @@ public class BoardService {
         return boardAccessService.requireRole(boardId, actorId, Role.OWNER)
                 .then(closeLiveDocument(boardId))
                 .then(boardRepository.deleteById(boardId));
+    }
+
+    private Mono<Board> findBoard(UUID boardId) {
+        return boardRepository.findById(boardId)
+                .switchIfEmpty(Mono.error(MirroException.notFound("Board not found")));
     }
 
     private Mono<Void> closeLiveDocument(UUID boardId) {

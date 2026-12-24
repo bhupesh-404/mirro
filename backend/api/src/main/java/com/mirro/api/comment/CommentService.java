@@ -63,7 +63,7 @@ public class CommentService {
     @Transactional
     public Mono<Void> delete(UUID boardId, UUID commentId, UUID userId) {
         return boardAccessService.requireRole(boardId, userId, Role.VIEWER)
-                .zipWith(findOnBoard(boardId, commentId))
+                .zipWhen(role -> findOnBoard(boardId, commentId))
                 .filter(roleAndComment -> mayDelete(userId, roleAndComment.getT1(), roleAndComment.getT2()))
                 .switchIfEmpty(Mono.error(MirroException.forbidden("Only the author or the board owner can delete a comment")))
                 .map(Tuple2::getT2)
