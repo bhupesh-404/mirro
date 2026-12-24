@@ -160,7 +160,7 @@ I planned and reviewed this project. AI wrote the implementation and helped me t
 | **1. Planning** (21 Dec) | Me, with AI drafting the documents | I set the scope and made the main choices: a reactive Spring Boot backend, a separate Node service for realtime sync, and one free server for hosting. AI wrote up the plan and the service contracts, and I reviewed them |
 | **2. Implementation** (21 to 23 Dec) | AI | Wrote the web client, API, AI worker, realtime engine and deployment files from that plan |
 | **3. Review and changes** (22 to 24 Dec) | Me, with AI making the edits | I reviewed the result and asked for changes: AI providers that can be swapped with one setting, Ollama support, web tests moved out of the source folder, one API file per feature, shared folders imported through one index file, and each shape and AI feature described in one place |
-| **4. Testing** (21 to 23 Dec) | AI, directed by me | Wrote and ran the automated tests, load tests and browser tests, and clicked through 38 cases in Chrome |
+| **4. Testing** (21 to 24 Dec) | AI, directed by me | Wrote and ran the automated tests, load tests and browser tests, clicked through 38 cases in Chrome, then went through the live app in Chrome and fixed what that found |
 | **5. Deployment** (24 Dec) | AI, directed by me | Put the app on Railway from my account and ran the tests again on the live link. I chose to host it there and entered the secret keys myself |
 
 **What testing found, and the fix**
@@ -172,3 +172,5 @@ I planned and reviewed this project. AI wrote the implementation and helped me t
 | AI jobs could stay "running" forever after a restart | Unfinished jobs go back in the queue |
 | Removing someone's edit access didn't affect boards they had open | Open connections are checked again every 15 s |
 | PDF exports were 20 MB | Images inside the PDF are now compressed |
+| The AI's critique comments seemed missing until you clicked the right object | The comments panel lists every comment on the board, and one click shows its object |
+| People with Mirro in a background tab blinked off and on | A background tab now keeps telling the others it is there |
