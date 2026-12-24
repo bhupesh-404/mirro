@@ -1,6 +1,4 @@
-export const OBJECT_TYPES = ['sticky', 'rect', 'ellipse', 'text', 'connector', 'frame'] as const;
-
-export type ObjectType = (typeof OBJECT_TYPES)[number];
+import type { ObjectType } from '../shapes';
 
 /** Plain, immutable snapshot of one board object (contract section 4, `text` flattened to a string). */
 export interface BoardObject {

@@ -4,6 +4,7 @@ import { InlineLoader } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import { useBoardObjects } from '../../hooks/useBoardObjects';
 import type { BoardObject } from '../../model';
+import { shapeName } from '../../shapes';
 import shared from '../Panels.module.css';
 import styles from './Comments.module.css';
 import { SidePanel } from '../SidePanel';
@@ -17,15 +18,6 @@ interface CommentsPanelProps {
   focusedCommentId: string | null;
   onClose: () => void;
 }
-
-const TYPE_NAMES: Record<BoardObject['type'], string> = {
-  sticky: 'sticky note',
-  rect: 'rectangle',
-  ellipse: 'ellipse',
-  text: 'text',
-  connector: 'connector',
-  frame: 'frame',
-};
 
 /** Threads on the selected object, or on the board when nothing (or several things) is selected. */
 export function CommentsPanel({ selection, focusedCommentId, onClose }: CommentsPanelProps) {
@@ -48,7 +40,7 @@ export function CommentsPanel({ selection, focusedCommentId, onClose }: Comments
       <div className={shared.context}>
         {target ? (
           <>
-            On {TYPE_NAMES[target.type]} <strong>{describe(target)}</strong>
+            On {shapeName(target.type)} <strong>{describe(target)}</strong>
           </>
         ) : (
           'Board comments. Select an object to comment on it.'

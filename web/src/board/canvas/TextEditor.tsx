@@ -1,11 +1,12 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type * as Y from 'yjs';
 import { shiftCaret, worldToScreen, type BoardEditor, type BoardObject, type Viewport } from '../model';
+import { LINE_HEIGHT, SHAPES, type BoxType } from '../shapes';
 import styles from './Canvas.module.css';
-import { FONT_FAMILY, LINE_HEIGHT, TEXT_COLOR, textBoxFor } from './textLayout';
+import { FONT_FAMILY, TEXT_COLOR } from './textStyle';
 
 interface TextEditorProps {
-  object: BoardObject;
+  object: BoardObject & { type: BoxType };
   viewport: Viewport;
   editor: BoardEditor;
   onDone: () => void;
@@ -56,7 +57,7 @@ export function TextEditor({ object, viewport, editor, onDone }: TextEditorProps
     }
   };
 
-  const box = textBoxFor(object);
+  const box = SHAPES[object.type].textBox(object);
   const { scale } = viewport;
   const topLeft = worldToScreen({ x: object.x + box.x, y: object.y + box.y }, viewport);
   return (

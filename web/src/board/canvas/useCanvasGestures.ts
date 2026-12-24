@@ -1,6 +1,6 @@
 import type Konva from 'konva';
 import { useCallback, useState, type Dispatch } from 'react';
-import { nextSelection, type BoardUi, type BoardUiAction, type CreateTool } from '../boardUi';
+import { nextSelection, type BoardUi, type BoardUiAction } from '../boardUi';
 import { useLatest } from '../hooks/useLatest';
 import {
   frameAt,
@@ -12,12 +12,12 @@ import {
   rectCenter,
   rectFromPoints,
   screenToWorld,
-  TYPE_DEFAULTS,
   type BoardEditor,
   type BoardObject,
   type ObjectStore,
   type Point,
 } from '../model';
+import { SHAPES, type BoxType } from '../shapes';
 import type { ViewportStore } from '../viewportStore';
 import type { Draft } from './DraftShape';
 import { isCommentBadge, objectIdOf } from './objectNames';
@@ -25,7 +25,7 @@ import { isCommentBadge, objectIdOf } from './objectNames';
 type Gesture =
   | { kind: 'pan'; last: Point }
   | { kind: 'marquee'; origin: Point; additive: boolean }
-  | { kind: 'create'; tool: CreateTool; origin: Point }
+  | { kind: 'create'; tool: BoxType; origin: Point }
   | { kind: 'connect'; origin: Point; fromId: string | null };
 
 export interface GestureContext {
@@ -127,7 +127,7 @@ function draftFor(gesture: Exclude<Gesture, { kind: 'pan' }>, world: Point, ctx:
       return { kind: 'marquee', rect: rectFromPoints(gesture.origin, world) };
     case 'create':
       // Notes and text are placed by a click; only shapes and frames are drawn to size.
-      return isSizeable(gesture.tool) ? { kind: 'shape', tool: gesture.tool, rect: rectFromPoints(gesture.origin, world) } : null;
+      return SHAPES[gesture.tool].create === 'drag' ? { kind: 'shape', tool: gesture.tool, rect: rectFromPoints(gesture.origin, world) } : null;
     case 'connect': {
       const from = gesture.fromId ? ctx.store.getSnapshot().get(gesture.fromId) : undefined;
       return { kind: 'line', start: from ? rectCenter(from) : gesture.origin, end: world };
@@ -158,12 +158,13 @@ function finishMarquee({ origin, additive }: { origin: Point; additive: boolean 
   ctx.dispatch({ type: 'selected', ids: additive ? [...new Set([...ctx.ui.selection, ...ids])] : ids });
 }
 
-function finishCreate({ tool, origin }: { tool: CreateTool; origin: Point }, world: Point, ctx: GestureContext) {
+function finishCreate({ tool, origin }: { tool: BoxType; origin: Point }, world: Point, ctx: GestureContext) {
   const { editor, store } = ctx;
   const dragged = rectFromPoints(origin, world);
   const scale = ctx.viewport.get().scale;
-  const drawn = isSizeable(tool) && dragged.w * scale > CLICK_TOLERANCE && dragged.h * scale > CLICK_TOLERANCE;
-  const { w, h } = TYPE_DEFAULTS[tool];
+  const { create, defaults } = SHAPES[tool];
+  const drawn = create === 'drag' && dragged.w * scale > CLICK_TOLERANCE && dragged.h * scale > CLICK_TOLERANCE;
+  const { w, h } = defaults;
   const rect = drawn ? dragged : { x: origin.x - w / 2, y: origin.y - h / 2, w, h };
 
   editor.inOneStep(() => {
@@ -173,7 +174,7 @@ function finishCreate({ tool, origin }: { tool: CreateTool; origin: Point }, wor
       const objects = store.getSnapshot();
       editor.update(frameMembershipPatches(objects, objects.keys()));
     }
-    ctx.dispatch({ type: 'created', id: created.id, edit: tool === 'sticky' || tool === 'text' });
+    ctx.dispatch({ type: 'created', id: created.id, edit: create === 'click' });
   });
 }
 
@@ -186,7 +187,7 @@ function finishConnect({ origin, fromId }: { origin: Point; fromId: string | nul
   const from = fromId ? objects.get(fromId) : undefined;
   const to = toId ? objects.get(toId) : undefined;
   const start = from ? rectCenter(from) : origin;
-  const end = to ? rectCenter(to) : click ? { x: origin.x + TYPE_DEFAULTS.connector.w, y: origin.y } : world;
+  const end = to ? rectCenter(to) : click ? { x: origin.x + SHAPES.connector.defaults.w, y: origin.y } : world;
 
   ctx.editor.inOneStep(() => {
     const [created] = ctx.editor.add([{ type: 'connector', ...lineGeometry(start, end), from: fromId, to: toId }]);
@@ -196,8 +197,4 @@ function finishConnect({ origin, fromId }: { origin: Point; fromId: string | nul
 
 function isClick(origin: Point, world: Point, ctx: GestureContext): boolean {
   return Math.hypot(world.x - origin.x, world.y - origin.y) * ctx.viewport.get().scale < CLICK_TOLERANCE;
-}
-
-function isSizeable(tool: CreateTool): boolean {
-  return tool === 'rect' || tool === 'ellipse' || tool === 'frame';
 }

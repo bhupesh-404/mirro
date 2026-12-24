@@ -1,18 +1,14 @@
 /** Board UI state that is local to this browser tab: tool, selection, text editing and the open side panel. */
 
-export type Tool = 'select' | 'hand' | 'sticky' | 'rect' | 'ellipse' | 'text' | 'connector' | 'frame';
-export type CreateTool = Extract<Tool, 'sticky' | 'rect' | 'ellipse' | 'text' | 'frame'>;
+import { OBJECT_TYPES, SHAPES, type ObjectType } from './shapes';
+
+export type Tool = 'select' | 'hand' | ObjectType;
 export type PanelId = 'comments' | 'history' | 'ai' | 'share';
 
 export const TOOL_SHORTCUTS: Readonly<Record<string, Tool>> = {
   v: 'select',
   h: 'hand',
-  n: 'sticky',
-  r: 'rect',
-  o: 'ellipse',
-  t: 'text',
-  l: 'connector',
-  f: 'frame',
+  ...Object.fromEntries(OBJECT_TYPES.map((type) => [SHAPES[type].shortcut.toLowerCase(), type])),
 };
 
 export interface BoardUi {

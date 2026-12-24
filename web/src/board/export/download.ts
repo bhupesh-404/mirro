@@ -1,4 +1,4 @@
-import { FONT_FAMILY } from '../canvas/textLayout';
+import { FONT_FAMILY } from '../canvas/textStyle';
 import type { ObjectMap, Size } from '../model';
 import { boardToSvg, type MeasureText } from './svgExport';
 

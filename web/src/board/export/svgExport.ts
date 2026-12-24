@@ -1,4 +1,4 @@
-import { FONT_FAMILY, LINE_HEIGHT, TEXT_COLOR, textBoxFor } from '../canvas/textLayout';
+import { FONT_FAMILY, TEXT_COLOR } from '../canvas/textStyle';
 import {
   connectorSegment,
   lookupIn,
@@ -11,6 +11,7 @@ import {
   type Point,
   type Size,
 } from '../model';
+import { isBox, LINE_HEIGHT, SHAPES, type BoxType, type Outline } from '../shapes';
 
 /** Width in pixels of `text` at a font size; the browser version measures with a canvas. */
 export type MeasureText = (text: string, fontSize: number, bold: boolean) => number;
@@ -39,34 +40,32 @@ export function boardToSvg(objects: ObjectMap, measure: MeasureText): { svg: str
 }
 
 function objectSvg(o: BoardObject, lookup: ObjectLookup, measure: MeasureText): string {
+  if (isBox(o)) return outlineSvg(o, SHAPES[o.type].outline) + textSvg(o, measure);
+  const { start, end } = connectorSegment(o, lookup);
+  const stroke = svgPaint(o.stroke);
+  const head = arrowHead(start, end).map((p) => `${p.x},${p.y}`).join(' ');
+  return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${stroke}" stroke-width="2"/><polygon points="${head}" fill="${stroke}"/>`;
+}
+
+function outlineSvg({ x, y, w, h, fill, stroke }: BoardObject, outline: Outline): string {
   // Colours are free strings (any editor or the REST API can set them): escape them like any attribute value,
   // so a stray quote cannot break the document or inject markup.
-  const fill = svgPaint(o.fill);
-  const stroke = svgPaint(o.stroke);
-  const paint = `fill="${fill}" stroke="${stroke}"`;
-  switch (o.type) {
-    case 'connector': {
-      const { start, end } = connectorSegment(o, lookup);
-      const head = arrowHead(start, end).map((p) => `${p.x},${p.y}`).join(' ');
-      return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="${stroke}" stroke-width="2"/><polygon points="${head}" fill="${stroke}"/>`;
-    }
-    case 'ellipse':
-      return `<ellipse cx="${o.x + o.w / 2}" cy="${o.y + o.h / 2}" rx="${Math.abs(o.w) / 2}" ry="${Math.abs(o.h) / 2}" ${paint} stroke-width="2"/>${textSvg(o, measure)}`;
-    case 'frame':
-      return `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="8" ${paint} stroke-width="1.5"/>${textSvg(o, measure)}`;
-    case 'text':
-      return `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${fill}"/>${textSvg(o, measure)}`;
-    case 'sticky':
-      return `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4" ${paint}/>${textSvg(o, measure)}`;
+  const border = outline.strokeWidth > 0 ? ` stroke="${svgPaint(stroke)}" stroke-width="${outline.strokeWidth}"` : '';
+  const paint = `fill="${svgPaint(fill)}"${border}`;
+  switch (outline.kind) {
     case 'rect':
-      return `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4" ${paint} stroke-width="2"/>${textSvg(o, measure)}`;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${outline.cornerRadius}" ${paint}/>`;
+    case 'ellipse':
+      return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${Math.abs(w) / 2}" ry="${Math.abs(h) / 2}" ${paint}/>`;
+    case 'polygon':
+      return `<polygon points="${outline.points.map(([px, py]) => `${x + px * w},${y + py * h}`).join(' ')}" ${paint}/>`;
   }
 }
 
 /** The object's text, wrapped into its text box the way the canvas wraps it. */
-function textSvg(o: BoardObject, measure: MeasureText): string {
+function textSvg(o: BoardObject & { type: BoxType }, measure: MeasureText): string {
   if (!o.text) return '';
-  const box = textBoxFor(o);
+  const box = SHAPES[o.type].textBox(o);
   const lineHeight = o.fontSize * LINE_HEIGHT;
   const maxLines = Math.max(1, Math.floor(box.height / lineHeight));
   const lines = wrapText(o.text, box.width, (text) => measure(text, o.fontSize, box.bold));

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Layer } from 'react-konva';
 import { connectorSegment, isFreeConnector, type BoardObject, type ObjectLookup } from '../model';
+import { isBox } from '../shapes';
 import { ConnectorNode } from './ConnectorNode';
 import type { NodeRegistry } from './nodeRegistry';
 import { ObjectNode } from './ObjectNode';
@@ -43,7 +44,7 @@ export const ObjectLayer = memo(function ObjectLayer({
   return (
     <Layer listening={listening}>
       {objects.map((object) => {
-        if (object.type !== 'connector') {
+        if (isBox(object)) {
           return (
             <ObjectNode
               key={object.id}

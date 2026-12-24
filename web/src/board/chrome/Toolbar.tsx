@@ -1,7 +1,8 @@
-import { Circle, Frame, Hand, MousePointer2, Spline, Square, StickyNote, Type, type LucideIcon } from 'lucide-react';
+import { Hand, MousePointer2, type LucideIcon } from 'lucide-react';
 import type { Dispatch } from 'react';
 import { useBoard } from '../BoardContext';
 import type { BoardUiAction, Tool } from '../boardUi';
+import { OBJECT_TYPES, SHAPES } from '../shapes';
 import type { BoardActions } from '../useBoardActions';
 import styles from './Chrome.module.css';
 import { TemplateMenu } from './TemplateMenu';
@@ -18,12 +19,7 @@ interface ToolButton {
 const TOOLS: ToolButton[] = [
   { tool: 'select', label: 'Select', shortcut: 'V', icon: MousePointer2, editOnly: false },
   { tool: 'hand', label: 'Hand (pan)', shortcut: 'H', icon: Hand, editOnly: false },
-  { tool: 'sticky', label: 'Sticky note', shortcut: 'N', icon: StickyNote, editOnly: true },
-  { tool: 'rect', label: 'Rectangle', shortcut: 'R', icon: Square, editOnly: true },
-  { tool: 'ellipse', label: 'Ellipse', shortcut: 'O', icon: Circle, editOnly: true },
-  { tool: 'text', label: 'Text', shortcut: 'T', icon: Type, editOnly: true },
-  { tool: 'connector', label: 'Connector', shortcut: 'L', icon: Spline, editOnly: true },
-  { tool: 'frame', label: 'Frame', shortcut: 'F', icon: Frame, editOnly: true },
+  ...OBJECT_TYPES.map((tool) => ({ tool, ...SHAPES[tool], editOnly: true })),
 ];
 
 /** Vertical tool palette on the left. Viewers and commenters only get Select and Hand. */

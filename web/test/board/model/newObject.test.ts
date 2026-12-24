@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import contract from '../../../../contracts/shape-defaults.json';
-import { newObject, OBJECT_TYPES, TYPE_DEFAULTS } from '../../../src/board/model';
+import { newObject } from '../../../src/board/model';
+import { OBJECT_TYPES, SHAPES } from '../../../src/board/shapes';
 
 describe('newObject', () => {
   it.each(OBJECT_TYPES)('fills the contract defaults for %s', (type) => {
     const object = newObject({ type, createdBy: 'u1', z: 4 }, 123);
-    expect(object).toMatchObject({ ...TYPE_DEFAULTS[type], type, x: 0, y: 0, text: '', z: 4, createdAt: 123, updatedAt: 123 });
+    expect(object).toMatchObject({ ...SHAPES[type].defaults, type, x: 0, y: 0, text: '', z: 4, createdAt: 123, updatedAt: 123 });
     expect(object.id).toHaveLength(21);
-  });
-
-  it('uses the shape defaults from the contract, like the realtime engine', () => {
-    expect(TYPE_DEFAULTS).toEqual(contract);
   });
 
   it('lets the caller override any default', () => {

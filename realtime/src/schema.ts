@@ -6,8 +6,18 @@ import { BadRequestError } from "./errors.js";
  * validation of caller input, and conversion between the JSON form and the Y.Map form.
  */
 
-export const OBJECT_TYPES = ["sticky", "rect", "ellipse", "text", "connector", "frame"] as const;
-export type ObjectType = (typeof OBJECT_TYPES)[number];
+/** Every object type with its values on create. `contracts/shape-defaults.json` has the same table; a test compares them. */
+const TYPE_DEFAULTS = {
+  sticky: { w: 200, h: 200, fill: "#FFE58F", stroke: "#E0C35C", fontSize: 18 },
+  rect: { w: 160, h: 100, fill: "#FFFFFF", stroke: "#1F2937", fontSize: 16 },
+  ellipse: { w: 160, h: 100, fill: "#FFFFFF", stroke: "#1F2937", fontSize: 16 },
+  text: { w: 240, h: 40, fill: "transparent", stroke: "transparent", fontSize: 18 },
+  connector: { w: 120, h: 0, fill: "transparent", stroke: "#1F2937", fontSize: 16 },
+  frame: { w: 640, h: 420, fill: "#F8FAFC", stroke: "#94A3B8", fontSize: 20 },
+};
+
+export type ObjectType = keyof typeof TYPE_DEFAULTS;
+export const OBJECT_TYPES = Object.keys(TYPE_DEFAULTS) as ObjectType[];
 
 /** Every stored value is one of these; `text` is kept as a Y.Text but read and written as a string. */
 export type FieldValue = string | number | boolean | null;
@@ -48,15 +58,6 @@ const ENGINE_FIELDS = new Set(["createdBy", "createdAt", "updatedAt"]);
 
 const EXTRA_KEY = /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/;
 const OBJECT_ID = /^[A-Za-z0-9_-]{1,64}$/;
-
-const TYPE_DEFAULTS: Record<ObjectType, { w: number; h: number; fill: string; stroke: string; fontSize: number }> = {
-  sticky: { w: 200, h: 200, fill: "#FFE58F", stroke: "#E0C35C", fontSize: 18 },
-  rect: { w: 160, h: 100, fill: "#FFFFFF", stroke: "#1F2937", fontSize: 16 },
-  ellipse: { w: 160, h: 100, fill: "#FFFFFF", stroke: "#1F2937", fontSize: 16 },
-  text: { w: 240, h: 40, fill: "transparent", stroke: "transparent", fontSize: 18 },
-  connector: { w: 120, h: 0, fill: "transparent", stroke: "#1F2937", fontSize: 16 },
-  frame: { w: 640, h: 420, fill: "#F8FAFC", stroke: "#94A3B8", fontSize: 20 },
-};
 
 export function defaultFields(type: ObjectType): Record<string, FieldValue> {
   return { x: 0, y: 0, ...TYPE_DEFAULTS[type], text: "", frameId: null, from: null, to: null };

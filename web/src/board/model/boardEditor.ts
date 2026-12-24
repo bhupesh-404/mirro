@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import * as Y from 'yjs';
-import { newObject, type NewObjectInput } from './defaults';
+import { newObject, type NewObjectInput } from './newObject';
 import { applyTextChange } from './textDiff';
 import type { BoardObject, ObjectPatch } from './types';
 import { objectsOf, writeObject, type ObjectsMap } from './yObjects';

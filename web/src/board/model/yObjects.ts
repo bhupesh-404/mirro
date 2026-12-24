@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
-import { TYPE_DEFAULTS } from './defaults';
-import { OBJECT_TYPES, type BoardObject, type ObjectType } from './types';
+import { OBJECT_TYPES, SHAPES, type ObjectType } from '../shapes';
+import type { BoardObject } from './types';
 
 /** The `objects` map of a board document: object id -> Y.Map of that object's fields. */
 export type ObjectsMap = Y.Map<Y.Map<unknown>>;
@@ -18,7 +18,7 @@ const idOrNull = (value: unknown) => (typeof value === 'string' && value ? value
 export function readObject(id: string, map: Y.Map<unknown>): BoardObject | null {
   const type = map.get('type');
   if (!isObjectType(type)) return null;
-  const defaults = TYPE_DEFAULTS[type];
+  const defaults = SHAPES[type].defaults;
   const text = map.get('text');
   return {
     id,

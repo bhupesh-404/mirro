@@ -10,7 +10,6 @@ import {
   nudgePatches,
   objectBounds,
   placeTemplate,
-  TYPE_DEFAULTS,
   unionRects,
   viewportCenter,
   zoomAt,
@@ -19,6 +18,7 @@ import {
   type Size,
   type TemplateKind,
 } from './model';
+import { SHAPES } from './shapes';
 
 export interface BoardActions {
   undo(): void;
@@ -116,7 +116,7 @@ export function useBoardActions(ui: BoardUi, dispatch: Dispatch<BoardUiAction>, 
         const lookup = lookupIn(objects);
         // Frames are containers, not obstacles: dictating over a retro column fills that column.
         const obstacles = [...objects.values()].filter((o) => o.type !== 'frame').map((o) => objectBounds(o, lookup));
-        const { w, h } = TYPE_DEFAULTS.sticky;
+        const { w, h } = SHAPES.sticky.defaults;
         const c = centre();
         const note = { type: 'sticky' as const, text, ...freeSpot({ x: c.x - w / 2, y: c.y - h / 2 }, w, h, obstacles), w, h };
         const frameId = frameAt(objects.values(), note);

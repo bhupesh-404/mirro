@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Transformer } from 'react-konva';
 import type { BoardObject, ObjectMap, ObjectPatch } from '../model';
 import type { NodeRegistry } from './nodeRegistry';
-import { SELECTION_COLOR } from './textLayout';
+import { SELECTION_COLOR } from './textStyle';
 
 const MIN_SIZE = 16;
 

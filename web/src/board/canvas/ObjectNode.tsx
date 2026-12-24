@@ -1,14 +1,18 @@
 import type Konva from 'konva';
 import { memo } from 'react';
-import { Circle, Ellipse, Group, Rect, Text } from 'react-konva';
+import { Circle, Group, Text } from 'react-konva';
 import type { BoardObject } from '../model';
+import { LINE_HEIGHT, SHAPES, type BoxType } from '../shapes';
 import { useRegisteredNode, type NodeRegistry } from './nodeRegistry';
 import { COMMENT_BADGE_NAME, OBJECT_NAME } from './objectNames';
-import { FONT_FAMILY, LINE_HEIGHT, PLACEHOLDER_COLOR, TEXT_COLOR, textBoxFor } from './textLayout';
+import { OutlineNode } from './OutlineNode';
+import { FONT_FAMILY, PLACEHOLDER_COLOR, TEXT_COLOR } from './textStyle';
 import type { DragHandlers } from './useObjectDrag';
 
+type BoxObject = BoardObject & { type: BoxType };
+
 interface ObjectNodeProps {
-  object: BoardObject;
+  object: BoxObject;
   editing: boolean;
   draggable: boolean;
   showText: boolean;
@@ -26,38 +30,27 @@ export const ObjectNode = memo(function ObjectNode({ object, editing, draggable,
   return (
     <Group ref={ref} id={object.id} name={OBJECT_NAME} x={object.x} y={object.y} draggable={draggable} {...dragHandlers}>
       <ObjectBody object={object} />
-      {showText && !editing && (object.text || object.type === 'frame') && <ObjectText object={object} />}
+      {showText && !editing && (object.text || SHAPES[object.type].placeholder) && <ObjectText object={object} />}
       {commentCount > 0 && <CommentBadge x={object.w - 26} count={commentCount} />}
     </Group>
   );
 });
 
-function ObjectBody({ object }: { object: BoardObject }) {
+function ObjectBody({ object }: { object: BoxObject }) {
   const { w, h, fill, stroke } = object;
-  switch (object.type) {
-    case 'sticky':
-      return <Rect width={w} height={h} fill={fill} stroke={stroke} strokeWidth={1} cornerRadius={4} perfectDrawEnabled={false} />;
-    case 'ellipse':
-      return (
-        <Ellipse x={w / 2} y={h / 2} radiusX={Math.abs(w) / 2} radiusY={Math.abs(h) / 2} fill={fill} stroke={stroke} strokeWidth={2} perfectDrawEnabled={false} />
-      );
-    case 'frame':
-      return <Rect width={w} height={h} fill={fill} stroke={stroke} strokeWidth={1.5} cornerRadius={8} perfectDrawEnabled={false} />;
-    case 'text':
-      // Transparent by default, but still filled so the whole box can be clicked.
-      return <Rect width={w} height={h} fill={fill} perfectDrawEnabled={false} />;
-    default:
-      return <Rect width={w} height={h} fill={fill} stroke={stroke} strokeWidth={2} cornerRadius={4} perfectDrawEnabled={false} />;
-  }
+  const { outline } = SHAPES[object.type];
+  const border = outline.strokeWidth > 0 ? { stroke, strokeWidth: outline.strokeWidth } : undefined;
+  return <OutlineNode outline={outline} w={w} h={h} fill={fill} {...border} />;
 }
 
-/** The object's text; an untitled frame shows a muted "Frame" label. */
-function ObjectText({ object }: { object: BoardObject }) {
-  const box = textBoxFor(object);
+/** The object's text, or its shape's muted placeholder (an untitled frame says "Frame"). */
+function ObjectText({ object }: { object: BoxObject }) {
+  const { textBox, placeholder } = SHAPES[object.type];
+  const box = textBox(object);
   return (
     <Text
       {...box}
-      text={object.text || 'Frame'}
+      text={object.text || placeholder}
       fontSize={object.fontSize}
       fontFamily={FONT_FAMILY}
       fontStyle={box.bold ? 'bold' : 'normal'}

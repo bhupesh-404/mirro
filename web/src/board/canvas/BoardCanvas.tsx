@@ -12,7 +12,6 @@ import {
   cullObjects,
   frameMembershipPatches,
   gridGap,
-  hasEditableText,
   lookupIn,
   mergePatches,
   screenToWorld,
@@ -25,6 +24,7 @@ import {
   type Size,
   type Viewport,
 } from '../model';
+import { isBox } from '../shapes';
 import { useViewport } from '../viewportStore';
 import styles from './Canvas.module.css';
 import { isRealDoubleClick, type Press } from './doubleClick';
@@ -110,7 +110,7 @@ export function BoardCanvas({ ui, dispatch, size, commentCounts }: BoardCanvasPr
     if (!can.edit || ui.tool !== 'select' || !isRealDoubleClick(presses.current)) return;
     const id = objectIdOf(event.target);
     const object = id ? objects.get(id) : undefined;
-    if (object && hasEditableText(object.type)) {
+    if (object && isBox(object)) {
       dispatch({ type: 'editStarted', id: object.id });
       return;
     }
@@ -184,7 +184,7 @@ export function BoardCanvas({ ui, dispatch, size, commentCounts }: BoardCanvasPr
         </Layer>
         <PresenceLayer awareness={awareness} objects={objects} scale={viewport.scale} />
       </Stage>
-      {editingObject && (
+      {editingObject && isBox(editingObject) && (
         <TextEditor
           key={editingObject.id}
           object={editingObject}
