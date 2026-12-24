@@ -1,0 +1,96 @@
+# Production stack for one VM.
+# Run from the repo root:
+#   docker compose -f infra/docker-compose.yml --env-file .env up -d --build
+name: mirro
+
+x-backend-env: &backend-env
+  DATABASE_HOST: postgres
+  DATABASE_PORT: "5432"
+  REALTIME_INTERNAL_URL: http://realtime-1:1235
+
+x-realtime: &realtime
+  build: ../realtime
+  env_file: ../.env
+  environment:
+    DATABASE_HOST: postgres
+    DATABASE_PORT: "5432"
+    API_INTERNAL_URL: http://api:8080
+    REDIS_URL: redis://redis:6379
+  depends_on:
+    api:
+      condition: service_started
+    redis:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-mirro}
+      POSTGRES_USER: ${DATABASE_USER:-mirro}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-mirro} -d ${DATABASE_NAME:-mirro}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  # Java API. Runs the Flyway migrations on startup.
+  api:
+    build:
+      context: ../backend
+      target: api
+    env_file: ../.env
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Java AI worker.
+  worker:
+    build:
+      context: ../backend
+      target: worker
+    env_file: ../.env
+    environment: *backend-env
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  # Two copies of the realtime CRDT engine, linked through Redis.
+  realtime-1: *realtime
+  realtime-2: *realtime
+
+  # Caddy: HTTPS, routing, and the built web app.
+  caddy:
+    build: ../web
+    env_file: ../.env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - realtime-1
+      - realtime-2
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
