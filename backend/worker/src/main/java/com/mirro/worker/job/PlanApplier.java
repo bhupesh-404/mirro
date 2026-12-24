@@ -55,6 +55,6 @@ class PlanApplier {
                 .map(Comment::getId)
                 .collectList()
                 .as(transactionalOperator::transactional)
-                .map(commentIds -> new JobOutcome(new JobResults.Critique(commentIds), null));
+                .map(commentIds -> new JobOutcome(new PostedComments(commentIds), null));
     }
 }

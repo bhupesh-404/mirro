@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { aiApi, errorMessage, queryKeys } from '../../../api';
 import { useBoard } from '../../BoardContext';
-import { AI_JOB_TITLES, finishedJobsAmong } from './aiJobs';
+import { finishedJobsAmong } from './aiJobs';
+import { aiJobTitle } from './features';
 import { useAiJobsQuery } from './useAiJobs';
 
 /**
@@ -20,7 +21,7 @@ export function useAiJobNotices(): (jobId: string) => void {
     const finished = finishedJobsAmong(jobs.data, started);
     if (finished.length === 0) return;
     for (const job of finished) {
-      const title = AI_JOB_TITLES[job.type];
+      const title = aiJobTitle(job.type);
       if (job.status === 'succeeded') {
         notices.show({
           tone: 'success',

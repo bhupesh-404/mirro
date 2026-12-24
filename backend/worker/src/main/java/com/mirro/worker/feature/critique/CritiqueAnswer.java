@@ -1,4 +1,4 @@
-package com.mirro.worker.ai;
+package com.mirro.worker.feature.critique;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import java.util.List;

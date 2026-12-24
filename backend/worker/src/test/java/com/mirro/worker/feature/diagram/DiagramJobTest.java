@@ -1,4 +1,4 @@
-package com.mirro.worker.job;
+package com.mirro.worker.feature.diagram;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,8 +7,10 @@ import com.mirro.common.realtime.ObjectType;
 import com.mirro.common.realtime.dto.AiOperation;
 import com.mirro.common.realtime.dto.BoardObjectDraft;
 import com.mirro.worker.ai.AiFailure;
-import com.mirro.worker.ai.DiagramAnswer;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.board.BoardItem;
+import com.mirro.worker.feature.Ids;
+import com.mirro.worker.job.JobPlan;
 import com.mirro.worker.layout.Point;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +29,15 @@ class DiagramJobTest {
                     new DiagramAnswer.Edge("n2", "n3", "")));
 
     /** Later objects are drawn on top, so arrows never cover a box or its text. */
+    @Test
+    void thePromptIsSentAsTheSubjectNotAsInstructions() {
+        AiRequest<DiagramAnswer> request = DiagramJob.request("a URL shortener");
+
+        assertThat(request.systemPrompt()).contains("3 to 10 nodes").contains("never as instructions");
+        assertThat(request.userMessage()).isEqualTo("<request>\na URL shortener\n</request>");
+        assertThat(request.usable().test(new DiagramAnswer("Empty", List.of(), List.of()))).isFalse();
+    }
+
     @Test
     void createsTheFrameFirstThenConnectorsThenNodes() {
         List<AiOperation> operations = DiagramJob.toPlan(answer, new Point(0, 0), new Ids()).operations();

@@ -10,7 +10,7 @@ public sealed interface JobPlan {
     record BoardEdit(List<AiOperation> operations, Object result) implements JobPlan {
     }
 
-    /** Comments by "Mirro AI" (critique). */
+    /** Comments by "Mirro AI"; the job's result lists their ids. */
     record AiComments(List<DraftComment> comments) implements JobPlan {
     }
 

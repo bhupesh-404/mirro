@@ -1,15 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { FileText, Group, MessageSquareWarning, Workflow } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
 import { aiApi, ApiError, errorMessage, queryKeys, type AiJobRequest } from '../../../api';
 import { InlineLoader } from '../../../ui';
 import { useBoard } from '../../BoardContext';
-import { useBoardObjects } from '../../hooks/useBoardObjects';
 import type { BoardActions } from '../../useBoardActions';
 import shared from '../Panels.module.css';
-import styles from './Ai.module.css';
 import { PanelSection, SidePanel } from '../SidePanel';
 import { AiJobCard } from './AiJobCard';
+import { AI_SECTIONS } from './features';
 import { useAiJobsQuery } from './useAiJobs';
 
 interface AiPanelProps {
@@ -25,11 +22,9 @@ interface AiPanelProps {
  * stream (with a polling fallback), and results land on the board as one normal CRDT edit that any editor can undo.
  */
 export function AiPanel({ selection, actions, onClose, onJobStarted }: AiPanelProps) {
-  const { board, can, session } = useBoard();
+  const { board, can } = useBoard();
   const queryClient = useQueryClient();
-  const objects = useBoardObjects(session.store);
   const jobs = useAiJobsQuery(board.id);
-  const [prompt, setPrompt] = useState('');
   const start = useMutation({
     mutationFn: (request: AiJobRequest) => aiApi.create(board.id, request),
     onSuccess: (job) => {
@@ -38,63 +33,24 @@ export function AiPanel({ selection, actions, onClose, onJobStarted }: AiPanelPr
     },
   });
 
-  const stickyIds = selection.filter((id) => objects.get(id)?.type === 'sticky');
-  const disabled = !can.edit || start.isPending;
-
-  const drawDiagram = (event: FormEvent) => {
-    event.preventDefault();
-    const { x, y } = actions.viewportCenter();
-    start.mutate({ type: 'diagram', prompt: prompt.trim(), x: Math.round(x), y: Math.round(y) }, { onSuccess: () => setPrompt('') });
-  };
-
   return (
     <SidePanel title="AI facilitator" onClose={onClose}>
       {!can.edit && <p className={shared.context}>Only editors can run the AI. You can follow jobs others start.</p>}
       {start.isError && <p className="alert">{startError(start.error)}</p>}
 
-      <PanelSection title="Organise">
-        <button type="button" className={styles.aiAction} disabled={disabled || stickyIds.length < 2} onClick={() => start.mutate({ type: 'cluster', objectIds: stickyIds })}>
-          <Group size={18} />
-          <span>
-            <strong>Cluster selected notes</strong>
-            <span className="muted">{stickyIds.length >= 2 ? `Group ${stickyIds.length} sticky notes into themes` : 'Select 2 or more sticky notes first'}</span>
-          </span>
-        </button>
-        <button type="button" className={styles.aiAction} disabled={disabled} onClick={() => start.mutate({ type: 'summary' })}>
-          <FileText size={18} />
-          <span>
-            <strong>Summarise board</strong>
-            <span className="muted">Summary and action items, placed on the board</span>
-          </span>
-        </button>
-        <button type="button" className={styles.aiAction} disabled={disabled} onClick={() => start.mutate({ type: 'critique' })}>
-          <MessageSquareWarning size={18} />
-          <span>
-            <strong>Critique design</strong>
-            <span className="muted">The AI reviews the diagram and leaves comments</span>
-          </span>
-        </button>
-      </PanelSection>
-
-      <PanelSection title="Text to diagram">
-        <form className={styles.stack} onSubmit={drawDiagram}>
-          <label htmlFor="diagram-prompt" className="sr-only">
-            Describe the diagram
-          </label>
-          <textarea
-            id="diagram-prompt"
-            className="input"
-            rows={3}
-            placeholder="e.g. Draw the architecture of a URL shortener"
-            value={prompt}
-            onChange={(event) => setPrompt(event.target.value)}
-            disabled={!can.edit}
-          />
-          <button type="submit" className="btn btn-primary" disabled={disabled || !prompt.trim()}>
-            <Workflow size={16} /> Generate diagram
-          </button>
-        </form>
-      </PanelSection>
+      {AI_SECTIONS.map(({ title, features }) => (
+        <PanelSection key={title} title={title}>
+          {features.map(({ title: name, Start }) => (
+            <Start
+              key={name}
+              disabled={!can.edit || start.isPending}
+              selection={selection}
+              actions={actions}
+              start={(request, onStarted) => start.mutate(request, { onSuccess: onStarted })}
+            />
+          ))}
+        </PanelSection>
+      ))}
 
       <PanelSection title="Jobs">
         {jobs.isPending && <InlineLoader label="Loading jobs…" />}

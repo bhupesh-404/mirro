@@ -1,4 +1,4 @@
-package com.mirro.worker.job;
+package com.mirro.worker.feature.cluster;
 
 import static java.util.Objects.nonNull;
 
@@ -7,11 +7,15 @@ import com.mirro.common.persistence.AiJob;
 import com.mirro.common.realtime.ObjectType;
 import com.mirro.common.realtime.dto.AiOperation;
 import com.mirro.worker.ai.AiFailure;
+import com.mirro.worker.ai.AiPrompts;
 import com.mirro.worker.ai.AiProvider;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.ClusterAnswer;
 import com.mirro.worker.board.BoardItem;
 import com.mirro.worker.board.ObjectIds;
+import com.mirro.worker.job.AiJobHandler;
+import com.mirro.worker.job.JobPlan;
+import com.mirro.worker.job.Operations;
 import com.mirro.worker.layout.BoardBounds;
 import com.mirro.worker.layout.ClusterLayout;
 import java.util.ArrayList;
@@ -34,6 +38,12 @@ class ClusterJob implements AiJobHandler {
 
     static final String OTHER_THEME = "Other";
 
+    private static final String PROMPT = """
+            You help a team run a workshop on a shared whiteboard. Group the sticky notes into 2 to 4 themes \
+            so that notes about the same idea end up together. Every note id must appear in exactly one theme. \
+            Labels are 1 to 4 words, in the language of the notes.
+            """ + AiPrompts.BOARD_IS_DATA;
+
     private final AiProvider aiProvider;
     private final ObjectIds objectIds;
 
@@ -51,8 +61,13 @@ class ClusterJob implements AiJobHandler {
         double frameZ = board.stream().mapToDouble(BoardItem::z).min().orElse(0) - 1;
         Set<String> noteIds = notes.stream().map(BoardItem::id).collect(Collectors.toSet());
         List<BoardItem> obstacles = board.stream().filter(item -> !noteIds.contains(item.id())).toList();
-        return aiProvider.clusterNotes(notes.stream().map(BoardText::of).toList())
+        return aiProvider.ask(request(notes.stream().map(BoardText::of).toList()))
                 .map(answer -> toPlan(answer, notes, obstacles, frameZ, objectIds::next));
+    }
+
+    static AiRequest<ClusterAnswer> request(List<BoardText> notes) {
+        return new AiRequest<>(ClusterAnswer.class, PROMPT, AiPrompts.board(notes),
+                answer -> !answer.themes().isEmpty(), () -> OfflineCluster.answer(notes));
     }
 
     /** The sticky notes among the job's {@code objectIds}; other objects and deleted ids are ignored. */
@@ -75,16 +90,16 @@ class ClusterJob implements AiJobHandler {
         List<ClusterLayout.Frame> frames = ClusterLayout.clearOf(
                 ClusterLayout.arrange(groupNotes(answer, notes), BoardBounds.topLeft(notes)), obstacles);
         List<AiOperation> operations = new ArrayList<>();
-        List<JobResults.Theme> themes = new ArrayList<>();
+        List<Result.Theme> themes = new ArrayList<>();
         List<String> frameIds = new ArrayList<>();
         for (ClusterLayout.Frame frame : frames) {
             String frameId = newId.get();
             operations.add(Operations.create(Operations.shape(frameId, ObjectType.FRAME, frame.box(), frame.label()).z(frameZ).build()));
             frame.notes().forEach(note -> operations.add(Operations.move(note.noteId(), note.x(), note.y(), frameId)));
-            themes.add(new JobResults.Theme(frame.label(), frame.notes().stream().map(ClusterLayout.Placement::noteId).toList()));
+            themes.add(new Result.Theme(frame.label(), frame.notes().stream().map(ClusterLayout.Placement::noteId).toList()));
             frameIds.add(frameId);
         }
-        return new JobPlan.BoardEdit(operations, new JobResults.Cluster(themes, frameIds));
+        return new JobPlan.BoardEdit(operations, new Result(themes, frameIds));
     }
 
     /**
@@ -111,5 +126,12 @@ class ClusterJob implements AiJobHandler {
             groups.add(new ClusterLayout.Group(OTHER_THEME, List.copyOf(unassigned.values())));
         }
         return groups;
+    }
+
+    /** The {@code result} JSON of a cluster job (contract 5.6). */
+    record Result(List<Theme> themes, List<String> frameIds) {
+
+        record Theme(String label, List<String> noteIds) {
+        }
     }
 }

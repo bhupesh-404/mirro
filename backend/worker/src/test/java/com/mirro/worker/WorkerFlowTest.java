@@ -8,6 +8,7 @@ import com.mirro.common.ai.AiJobType;
 import com.mirro.common.events.PgEventPublisher;
 import com.mirro.common.persistence.AiJob;
 import com.mirro.common.persistence.AiJobRepository;
+import com.mirro.worker.job.AiJobHandler;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
@@ -48,6 +49,8 @@ class WorkerFlowTest {
     private DatabaseClient db;
     @Autowired
     private JsonMapper jsonMapper;
+    @Autowired
+    private List<AiJobHandler> features;
 
     @DynamicPropertySource
     static void environment(DynamicPropertyRegistry registry) {
@@ -58,6 +61,12 @@ class WorkerFlowTest {
     @AfterAll
     static void stopEngine() throws IOException {
         ENGINE.shutdown();
+    }
+
+    /** The database no longer lists the job types, so a type without a feature must fail here, not on a user's board. */
+    @Test
+    void everyJobTypeHasExactlyOneFeature() {
+        assertThat(features).extracting(AiJobHandler::type).containsExactlyInAnyOrder(AiJobType.values());
     }
 
     @Test

@@ -2,6 +2,10 @@ package com.mirro.worker.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.mirro.worker.feature.cluster.ClusterAnswer;
+import com.mirro.worker.feature.critique.CritiqueAnswer;
+import com.mirro.worker.feature.diagram.DiagramAnswer;
+import com.mirro.worker.feature.summary.SummaryAnswer;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

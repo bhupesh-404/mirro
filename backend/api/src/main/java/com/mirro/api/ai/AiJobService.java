@@ -1,7 +1,7 @@
 package com.mirro.api.ai;
 
-import static java.util.Objects.isNull;
-
+import com.mirro.api.ai.feature.AiEffect;
+import com.mirro.api.ai.feature.AiFeatureCatalog;
 import com.mirro.api.board.BoardAccessService;
 import com.mirro.common.ai.AiJobProgress;
 import com.mirro.common.ai.AiJobStatus;
@@ -21,7 +21,6 @@ import com.mirro.common.security.Role;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -40,6 +39,7 @@ public class AiJobService {
     private final AiJobReadRepository aiJobReadRepository;
     private final CommentRepository commentRepository;
     private final BoardAccessService boardAccessService;
+    private final AiFeatureCatalog features;
     private final RealtimeClient realtimeClient;
     private final PgEventPublisher eventPublisher;
     private final AiProperties aiProperties;
@@ -84,7 +84,7 @@ public class AiJobService {
         return boardAccessService.requireRole(boardId, userId, Role.EDITOR)
                 .then(aiJobRepository.findByIdAndBoardId(jobId, boardId))
                 .switchIfEmpty(Mono.error(MirroException.notFound("AI job not found")))
-                .filter(AiJobService::isUndoable)
+                .filter(this::isUndoable)
                 .switchIfEmpty(Mono.error(MirroException.conflict("Only a finished AI change can be undone")))
                 .delayUntil(this::revertEffects)
                 .doOnNext(job -> {
@@ -96,26 +96,33 @@ public class AiJobService {
                 .thenReturn(new UndoResDto(true));
     }
 
-    static boolean isUndoable(AiJob job) {
+    private boolean isUndoable(AiJob job) {
         return AiJobStatus.SUCCEEDED.equals(job.getStatus()) || mayHaveChangedTheBoard(job);
     }
 
     /**
-     * Failed at or after the moment the worker sent its result to the engine. Critique jobs are excluded: they
-     * only add comments, in one transaction, so a failed critique left nothing behind.
+     * Failed at or after the moment the worker sent its result to the engine. Jobs that only leave comments are
+     * excluded: those are saved in one transaction, so a failed job left nothing behind.
      */
-    static boolean mayHaveChangedTheBoard(AiJob job) {
+    private boolean mayHaveChangedTheBoard(AiJob job) {
         return AiJobStatus.FAILED.equals(job.getStatus())
-                && !AiJobType.CRITIQUE.equals(job.getType())
+                && AiEffect.BOARD_EDIT.equals(effectOf(job))
                 && job.getProgress() != null
                 && job.getProgress() >= AiJobProgress.APPLYING;
     }
 
-    /** A critique only added comments, so undoing it deletes them; every other job changed the board document. */
     private Mono<Void> revertEffects(AiJob job) {
-        if (AiJobType.CRITIQUE.equals(job.getType())) {
-            return deleteAiComments(job);
-        }
+        return switch (effectOf(job)) {
+            case BOARD_EDIT -> undoBoardEdit(job);
+            case COMMENTS -> deleteAiComments(job);
+        };
+    }
+
+    private AiEffect effectOf(AiJob job) {
+        return features.of(job.getType()).effect();
+    }
+
+    private Mono<Void> undoBoardEdit(AiJob job) {
         return realtimeClient.undoAi(job.getBoardId(), job.getId(), job.getUndoData())
                 .onErrorMap(AiJobService::isConflict, error -> MirroException.conflict(
                         "There is nothing to undo: this AI change is not on the board, or can no longer be undone automatically"));
@@ -144,23 +151,8 @@ public class AiJobService {
         return counts.getLastMinute() < aiProperties.ratePerMinute() && counts.getLastDay() < aiProperties.ratePerDay();
     }
 
-    /** The fields each job type needs (contract 5.6); throws bad_request when one is missing. */
     private JsonNode validatedInput(AiJobRequestDto request) {
-        switch (request.getType()) {
-            case CLUSTER -> {
-                if (isNull(request.getObjectIds()) || request.getObjectIds().stream().distinct().count() < 2) {
-                    throw MirroException.badRequest("Select at least 2 sticky notes to cluster");
-                }
-            }
-            case DIAGRAM -> {
-                if (StringUtils.isBlank(request.getPrompt())) {
-                    throw MirroException.badRequest("Describe the diagram in prompt");
-                }
-            }
-            case SUMMARY, CRITIQUE -> {
-                // These read the whole board and need no input.
-            }
-        }
+        features.of(request.getType()).checkInput(request);
         return jsonMapper.valueToTree(request);
     }
 

@@ -8,7 +8,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
 
 /** {@code AI_PROVIDER=claude}: Claude through the Anthropic Java SDK. */
 @Component
@@ -16,7 +15,6 @@ import tools.jackson.databind.json.JsonMapper;
 public class ClaudeProviderFactory implements AiProviderFactory {
 
     private final ClaudeProperties properties;
-    private final JsonMapper jsonMapper;
 
     @Override
     public String name() {
@@ -37,7 +35,7 @@ public class ClaudeProviderFactory implements AiProviderFactory {
 
     @Override
     public AiProvider create() {
-        return new ClaudeAiProvider(AnthropicOkHttpClientAsync.builder().apiKey(properties.apiKey()).build(), properties.model(), jsonMapper);
+        return new ClaudeAiProvider(AnthropicOkHttpClientAsync.builder().apiKey(properties.apiKey()).build(), properties.model());
     }
 
     @Override

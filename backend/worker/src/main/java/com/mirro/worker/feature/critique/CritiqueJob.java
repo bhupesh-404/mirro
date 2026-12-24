@@ -1,12 +1,15 @@
-package com.mirro.worker.job;
+package com.mirro.worker.feature.critique;
 
 import com.mirro.common.ai.AiJobType;
 import com.mirro.common.persistence.AiJob;
 import com.mirro.worker.ai.AiFailure;
+import com.mirro.worker.ai.AiPrompts;
 import com.mirro.worker.ai.AiProvider;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.CritiqueAnswer;
 import com.mirro.worker.board.BoardItem;
+import com.mirro.worker.job.AiJobHandler;
+import com.mirro.worker.job.JobPlan;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -22,6 +25,12 @@ class CritiqueJob implements AiJobHandler {
 
     static final int MAX_COMMENTS = 10;
 
+    private static final String PROMPT = """
+            You are a constructive facilitator reviewing a workshop whiteboard. Leave 1 to 8 comments on the \
+            objects that most need attention: unclear wording, duplicates, missing steps, unowned risks. Each \
+            comment is one or two short, specific, kind sentences. objectId must be one of the ids given.
+            """ + AiPrompts.BOARD_IS_DATA;
+
     private final AiProvider aiProvider;
 
     @Override
@@ -36,7 +45,12 @@ class CritiqueJob implements AiJobHandler {
             return Mono.error(new AiFailure("The board has nothing to review yet"));
         }
         Set<String> objectIds = texts.stream().map(BoardText::id).collect(Collectors.toSet());
-        return aiProvider.critiqueBoard(texts).map(answer -> toPlan(answer, objectIds));
+        return aiProvider.ask(request(texts)).map(answer -> toPlan(answer, objectIds));
+    }
+
+    /** Every answer is usable: a board with nothing to comment on is a valid outcome. */
+    static AiRequest<CritiqueAnswer> request(List<BoardText> texts) {
+        return new AiRequest<>(CritiqueAnswer.class, PROMPT, AiPrompts.board(texts), answer -> true, () -> OfflineCritique.answer(texts));
     }
 
     /** Keeps only comments on objects that exist, so every comment is pinned to something real. */

@@ -1,16 +1,9 @@
 package com.mirro.worker.ai;
 
-import java.util.List;
 import reactor.core.publisher.Mono;
 
-/** The AI behind the facilitator: Claude in production, a deterministic stub without an API key. */
+/** The AI behind the facilitator: Claude, Ollama, or the offline stub. It knows nothing about the features that ask. */
 public interface AiProvider {
 
-    Mono<ClusterAnswer> clusterNotes(List<BoardText> notes);
-
-    Mono<DiagramAnswer> draftDiagram(String prompt);
-
-    Mono<SummaryAnswer> summarizeBoard(List<BoardText> items);
-
-    Mono<CritiqueAnswer> critiqueBoard(List<BoardText> items);
+    <T> Mono<T> ask(AiRequest<T> request);
 }

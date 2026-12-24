@@ -9,7 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Stored as the job's {@code input}; null fields are left out. Which fields a type needs is checked in {@code AiJobService}. */
+/** Stored as the job's {@code input}; null fields are left out. Which fields a type needs is checked in its {@code AiFeatureRules}. */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

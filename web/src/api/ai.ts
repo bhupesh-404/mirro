@@ -2,8 +2,6 @@
 import type { Timestamp } from './common';
 import { api } from './http';
 
-export type AiJobType = 'cluster' | 'diagram' | 'summary' | 'critique';
-
 export type AiJobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'undone';
 
 export type AiJobRequest =
@@ -11,6 +9,8 @@ export type AiJobRequest =
   | { type: 'diagram'; prompt: string; x?: number; y?: number }
   | { type: 'summary' }
   | { type: 'critique' };
+
+export type AiJobType = AiJobRequest['type'];
 
 /** Union of the per-type `result` shapes in contract 5.6. */
 export interface AiJobResult {

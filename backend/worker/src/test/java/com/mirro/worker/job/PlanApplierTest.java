@@ -63,7 +63,7 @@ class PlanApplierTest {
 
         StepVerifier.create(planApplier.apply(job, plan))
                 .assertNext(outcome -> {
-                    assertThat(((JobResults.Critique) outcome.result()).commentIds()).hasSize(2);
+                    assertThat(((PostedComments) outcome.result()).commentIds()).hasSize(2);
                     assertThat(outcome.undoData()).isNull();
                 })
                 .verifyComplete();

@@ -5,7 +5,7 @@ import { timeAgo } from '../../../ui';
 import { useBoard } from '../../BoardContext';
 import shared from '../Panels.module.css';
 import styles from './Ai.module.css';
-import { AI_JOB_TITLES } from './aiJobs';
+import { aiFeature, aiJobTitle } from './features';
 
 const STATUS: Record<AiJobStatus, { label: string; tone: string }> = {
   queued: { label: 'Queued', tone: '' },
@@ -29,13 +29,14 @@ export function AiJobCard({ job, onShow }: AiJobCardProps) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.aiJobs(board.id) }),
   });
   const status = STATUS[job.status];
+  const Result = aiFeature(job.type)?.Result;
   const active = job.status === 'queued' || job.status === 'running';
   const placed = [...(job.result?.frameIds ?? []), ...(job.result?.frameId ? [job.result.frameId] : [])];
 
   return (
     <li className={shared.card}>
       <div className={shared.cardHeader}>
-        <strong>{AI_JOB_TITLES[job.type]}</strong>
+        <strong>{aiJobTitle(job.type)}</strong>
         <span className={`badge ${status.tone}`}>{status.label}</span>
       </div>
       <p className="muted">
@@ -51,7 +52,7 @@ export function AiJobCard({ job, onShow }: AiJobCardProps) {
         </div>
       )}
       {job.status === 'failed' && <p className="alert">{job.error ?? 'The AI could not finish this job.'}</p>}
-      {job.status === 'succeeded' && job.result && <JobResult job={job} />}
+      {job.status === 'succeeded' && job.result && Result && <Result result={job.result} />}
 
       {job.status === 'succeeded' && (placed.length > 0 || can.edit) && (
         <div className={shared.row}>
@@ -70,45 +71,4 @@ export function AiJobCard({ job, onShow }: AiJobCardProps) {
       {undo.isError && <p className="alert">{errorMessage(undo.error)}</p>}
     </li>
   );
-}
-
-function JobResult({ job }: { job: AiJob }) {
-  const result = job.result!;
-  switch (job.type) {
-    case 'summary':
-      return (
-        <div className={styles.result}>
-          {result.summary && <p>{result.summary}</p>}
-          {result.actionItems && result.actionItems.length > 0 && (
-            <>
-              <h4>Action items</h4>
-              <ul>
-                {result.actionItems.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      );
-    case 'cluster':
-      return (
-        <ul className={styles.result}>
-          {result.themes?.map((theme) => (
-            <li key={theme.label}>
-              {theme.label} <span className="muted">({theme.noteIds.length} notes)</span>
-            </li>
-          ))}
-        </ul>
-      );
-    case 'diagram':
-      return (
-        <p className={styles.result}>
-          {result.title && <strong>{result.title}: </strong>}
-          {result.nodeCount ?? 0} shapes, {result.edgeCount ?? 0} connectors
-        </p>
-      );
-    case 'critique':
-      return <p className={styles.result}>Left {result.commentIds?.length ?? 0} comments on the board. Open Comments to read them.</p>;
-  }
 }

@@ -3,9 +3,11 @@ package com.mirro.worker.ai.ollama;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.mirro.worker.ai.AiFailure;
+import com.mirro.worker.ai.AiPrompts;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.ClusterAnswer;
-import com.mirro.worker.ai.DiagramAnswer;
+import com.mirro.worker.feature.cluster.ClusterAnswer;
+import com.mirro.worker.feature.diagram.DiagramAnswer;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -48,7 +50,7 @@ class OllamaAiProviderTest {
     void sendsTheSchemaAndReadsTheAnswer() throws InterruptedException {
         reply(CLUSTER_JSON, "stop");
 
-        StepVerifier.create(provider("test-key").clusterNotes(List.of(new BoardText("n1", "sticky", "Welcome email"))))
+        StepVerifier.create(provider("test-key").ask(cluster(new BoardText("n1", "sticky", "Welcome email"))))
                 .assertNext(answer -> {
                     assertThat(answer.themes()).extracting(ClusterAnswer.Theme::label).containsExactly("Onboarding");
                     assertThat(answer.themes().getFirst().noteIds()).containsExactly("n1", "n2");
@@ -72,7 +74,7 @@ class OllamaAiProviderTest {
     void readsJsonWrappedInACodeFence() {
         reply("Sure! Here it is:\n```json\n" + CLUSTER_JSON + "\n```", "stop");
 
-        StepVerifier.create(provider("test-key").clusterNotes(List.of()))
+        StepVerifier.create(provider("test-key").ask(cluster()))
                 .assertNext(answer -> assertThat(answer.themes()).hasSize(1))
                 .verifyComplete();
     }
@@ -82,7 +84,7 @@ class OllamaAiProviderTest {
         reply("I cannot produce JSON right now.", "stop");
         reply("{\"title\":\"Shop\",\"nodes\":[{\"id\":\"n1\",\"label\":\"Web\",\"shape\":\"rect\"}],\"edges\":[]}", "stop");
 
-        StepVerifier.create(provider("test-key").draftDiagram("draw a shop"))
+        StepVerifier.create(provider("test-key").ask(diagram("draw a shop")))
                 .assertNext(answer -> assertThat(answer.nodes()).extracting(DiagramAnswer.Node::label).containsExactly("Web"))
                 .verifyComplete();
         assertThat(ollama.getRequestCount()).isEqualTo(2);
@@ -93,7 +95,7 @@ class OllamaAiProviderTest {
         reply("{\"nodes\":[]}", "stop");
         reply("not json", "stop");
 
-        StepVerifier.create(provider("test-key").draftDiagram("draw a shop"))
+        StepVerifier.create(provider("test-key").ask(diagram("draw a shop")))
                 .expectErrorSatisfies(error -> assertThat(error)
                         .isInstanceOf(AiFailure.class)
                         .hasMessage("Ollama's answer did not match the expected format"))
@@ -105,7 +107,7 @@ class OllamaAiProviderTest {
     void aCutOffAnswerIsAFailureAndIsNotRetried() {
         reply("{\"themes\":[", "length");
 
-        StepVerifier.create(provider("test-key").clusterNotes(List.of()))
+        StepVerifier.create(provider("test-key").ask(cluster()))
                 .expectErrorMessage("Ollama's answer was too long and got cut off")
                 .verify();
         assertThat(ollama.getRequestCount()).isEqualTo(1);
@@ -114,12 +116,12 @@ class OllamaAiProviderTest {
     @Test
     void explainsAWrongKeyAndAnUnknownModel() {
         ollama.enqueue(new MockResponse().setResponseCode(401).setBody("{\"error\":\"unauthorized\"}"));
-        StepVerifier.create(provider("bad-key").clusterNotes(List.of()))
+        StepVerifier.create(provider("bad-key").ask(cluster()))
                 .expectErrorMessage("Ollama rejected the API key (HTTP 401)")
                 .verify();
 
         ollama.enqueue(new MockResponse().setResponseCode(404).setBody("{\"error\":\"model 'test-model' not found\"}"));
-        StepVerifier.create(provider("test-key").clusterNotes(List.of()))
+        StepVerifier.create(provider("test-key").ask(cluster()))
                 .expectErrorMessage("Ollama has no model named test-model")
                 .verify();
     }
@@ -129,7 +131,7 @@ class OllamaAiProviderTest {
     void sendsNoAuthorizationWithoutAKey() throws InterruptedException {
         reply(CLUSTER_JSON, "stop");
 
-        StepVerifier.create(provider("").clusterNotes(List.of())).expectNextCount(1).verifyComplete();
+        StepVerifier.create(provider("").ask(cluster())).expectNextCount(1).verifyComplete();
 
         assertThat(ollama.takeRequest(1, TimeUnit.SECONDS).getHeader("Authorization")).isNull();
     }
@@ -138,6 +140,16 @@ class OllamaAiProviderTest {
     void extractsTheJsonObjectFromAReply() {
         assertThat(OllamaAiProvider.extractJson("```json\n{\"a\":1}\n```")).isEqualTo("{\"a\":1}");
         assertThat(OllamaAiProvider.extractJson("no json here")).isNull();
+    }
+
+    private static AiRequest<ClusterAnswer> cluster(BoardText... notes) {
+        return new AiRequest<>(ClusterAnswer.class, "Group the sticky notes", AiPrompts.board(List.of(notes)),
+                answer -> !answer.themes().isEmpty(), () -> null);
+    }
+
+    private static AiRequest<DiagramAnswer> diagram(String prompt) {
+        return new AiRequest<>(DiagramAnswer.class, "Draw a diagram", AiPrompts.request(prompt),
+                answer -> !answer.nodes().isEmpty(), () -> null);
     }
 
     private void reply(String content, String doneReason) {

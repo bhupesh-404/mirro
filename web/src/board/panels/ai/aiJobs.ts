@@ -1,11 +1,4 @@
-import type { AiJob, AiJobEvent, AiJobStatus, AiJobType } from '../../../api';
-
-export const AI_JOB_TITLES: Record<AiJobType, string> = {
-  cluster: 'Cluster sticky notes',
-  diagram: 'Text to diagram',
-  summary: 'Board summary',
-  critique: 'Design critique',
-};
+import type { AiJob, AiJobEvent, AiJobStatus } from '../../../api';
 
 export function isFinished(status: AiJobStatus): boolean {
   return status === 'succeeded' || status === 'failed' || status === 'undone';

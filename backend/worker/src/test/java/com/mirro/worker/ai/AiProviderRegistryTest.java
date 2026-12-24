@@ -67,22 +67,7 @@ class AiProviderRegistryTest {
         public AiProvider create() {
             AiProvider provider = new AiProvider() {
                 @Override
-                public Mono<ClusterAnswer> clusterNotes(List<BoardText> notes) {
-                    return Mono.empty();
-                }
-
-                @Override
-                public Mono<DiagramAnswer> draftDiagram(String prompt) {
-                    return Mono.empty();
-                }
-
-                @Override
-                public Mono<SummaryAnswer> summarizeBoard(List<BoardText> items) {
-                    return Mono.empty();
-                }
-
-                @Override
-                public Mono<CritiqueAnswer> critiqueBoard(List<BoardText> items) {
+                public <T> Mono<T> ask(AiRequest<T> request) {
                     return Mono.empty();
                 }
             };

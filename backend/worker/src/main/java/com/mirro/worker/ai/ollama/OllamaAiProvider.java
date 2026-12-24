@@ -1,16 +1,10 @@
 package com.mirro.worker.ai.ollama;
 
 import com.mirro.worker.ai.AiFailure;
-import com.mirro.worker.ai.AiPrompts;
 import com.mirro.worker.ai.AiProvider;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.ai.AnswerSchemas;
-import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.ClusterAnswer;
-import com.mirro.worker.ai.CritiqueAnswer;
-import com.mirro.worker.ai.DiagramAnswer;
-import com.mirro.worker.ai.SummaryAnswer;
 import java.time.Duration;
-import java.util.List;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
 import org.apache.commons.lang3.StringUtils;
@@ -55,31 +49,10 @@ public class OllamaAiProvider implements AiProvider {
     }
 
     @Override
-    public Mono<ClusterAnswer> clusterNotes(List<BoardText> notes) {
-        return ask(ClusterAnswer.class, AiPrompts.CLUSTER, AiPrompts.board(jsonMapper.writeValueAsString(notes)),
-                answer -> !answer.themes().isEmpty());
-    }
-
-    @Override
-    public Mono<DiagramAnswer> draftDiagram(String prompt) {
-        return ask(DiagramAnswer.class, AiPrompts.DIAGRAM, AiPrompts.request(prompt), answer -> !answer.nodes().isEmpty());
-    }
-
-    @Override
-    public Mono<SummaryAnswer> summarizeBoard(List<BoardText> items) {
-        return ask(SummaryAnswer.class, AiPrompts.SUMMARY, AiPrompts.board(jsonMapper.writeValueAsString(items)),
-                answer -> StringUtils.isNotBlank(answer.summary()));
-    }
-
-    @Override
-    public Mono<CritiqueAnswer> critiqueBoard(List<BoardText> items) {
-        return ask(CritiqueAnswer.class, AiPrompts.CRITIQUE, AiPrompts.board(jsonMapper.writeValueAsString(items)), answer -> true);
-    }
-
-    private <T> Mono<T> ask(Class<T> answerType, String systemPrompt, String userMessage, Predicate<T> usable) {
-        String body = requestBody(AnswerSchemas.of(answerType), systemPrompt, userMessage);
+    public <T> Mono<T> ask(AiRequest<T> request) {
+        String body = requestBody(AnswerSchemas.of(request.answerType()), request.systemPrompt(), request.userMessage());
         return Mono.defer(() -> chat(body))
-                .map(reply -> readAnswer(reply, answerType, usable))
+                .map(reply -> readAnswer(reply, request.answerType(), request.usable()))
                 .retryWhen(Retry.max(RETRIES_ON_BAD_ANSWER)
                         .filter(BadAnswer.class::isInstance)
                         .doBeforeRetry(signal -> LOG.warn("Ollama's answer was not usable JSON: asking again"))

@@ -1,14 +1,5 @@
 package com.mirro.worker.ai.claude;
 
-import com.mirro.worker.ai.AiFailure;
-import com.mirro.worker.ai.AiPrompts;
-import com.mirro.worker.ai.AiProvider;
-import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.ClusterAnswer;
-import com.mirro.worker.ai.CritiqueAnswer;
-import com.mirro.worker.ai.DiagramAnswer;
-import com.mirro.worker.ai.SummaryAnswer;
-
 import com.anthropic.client.AnthropicClientAsync;
 import com.anthropic.errors.AnthropicInvalidDataException;
 import com.anthropic.errors.AnthropicIoException;
@@ -22,11 +13,12 @@ import com.anthropic.models.beta.messages.StructuredMessage;
 import com.anthropic.models.beta.messages.StructuredMessageCreateParams;
 import com.anthropic.models.beta.messages.StructuredOutputConfig;
 import com.anthropic.models.beta.messages.StructuredTextBlock;
+import com.mirro.worker.ai.AiFailure;
+import com.mirro.worker.ai.AiProvider;
+import com.mirro.worker.ai.AiRequest;
 import java.time.Duration;
-import java.util.List;
 import java.util.concurrent.TimeoutException;
 import reactor.core.publisher.Mono;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Claude through the Anthropic Java SDK. Each call asks for structured JSON output (the schema comes from
@@ -40,32 +32,10 @@ public class ClaudeAiProvider implements AiProvider, AutoCloseable {
 
     private final AnthropicClientAsync client;
     private final String model;
-    private final JsonMapper jsonMapper;
 
-    public ClaudeAiProvider(AnthropicClientAsync client, String model, JsonMapper jsonMapper) {
+    public ClaudeAiProvider(AnthropicClientAsync client, String model) {
         this.client = client;
         this.model = model;
-        this.jsonMapper = jsonMapper;
-    }
-
-    @Override
-    public Mono<ClusterAnswer> clusterNotes(List<BoardText> notes) {
-        return ask(ClusterAnswer.class, AiPrompts.CLUSTER, AiPrompts.board(jsonMapper.writeValueAsString(notes)));
-    }
-
-    @Override
-    public Mono<DiagramAnswer> draftDiagram(String prompt) {
-        return ask(DiagramAnswer.class, AiPrompts.DIAGRAM, AiPrompts.request(prompt));
-    }
-
-    @Override
-    public Mono<SummaryAnswer> summarizeBoard(List<BoardText> items) {
-        return ask(SummaryAnswer.class, AiPrompts.SUMMARY, AiPrompts.board(jsonMapper.writeValueAsString(items)));
-    }
-
-    @Override
-    public Mono<CritiqueAnswer> critiqueBoard(List<BoardText> items) {
-        return ask(CritiqueAnswer.class, AiPrompts.CRITIQUE, AiPrompts.board(jsonMapper.writeValueAsString(items)));
     }
 
     @Override
@@ -73,19 +43,20 @@ public class ClaudeAiProvider implements AiProvider, AutoCloseable {
         client.close();
     }
 
-    private <T> Mono<T> ask(Class<T> answerType, String systemPrompt, String userMessage) {
+    @Override
+    public <T> Mono<T> ask(AiRequest<T> request) {
         StructuredMessageCreateParams<T> params = MessageCreateParams.builder()
                 .model(model)
                 .maxTokens(MAX_TOKENS)
                 .outputConfig(StructuredOutputConfig.<T>builder()
-                        .format(answerType)
+                        .format(request.answerType())
                         .effort(BetaOutputConfig.Effort.MEDIUM)
                         .build())
                 // If Claude declines, the API retries the request on a fallback model it picks by refusal category.
                 .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
                 .fallbacksDefault()
-                .system(systemPrompt)
-                .addUserMessage(userMessage)
+                .system(request.systemPrompt())
+                .addUserMessage(request.userMessage())
                 .build();
         return Mono.fromFuture(() -> client.beta().messages().create(params))
                 .timeout(TIMEOUT)

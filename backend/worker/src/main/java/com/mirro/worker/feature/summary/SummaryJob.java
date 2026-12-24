@@ -1,15 +1,19 @@
-package com.mirro.worker.job;
+package com.mirro.worker.feature.summary;
 
 import com.mirro.common.ai.AiJobType;
 import com.mirro.common.persistence.AiJob;
 import com.mirro.common.realtime.ObjectType;
 import com.mirro.common.realtime.dto.AiOperation;
 import com.mirro.worker.ai.AiFailure;
+import com.mirro.worker.ai.AiPrompts;
 import com.mirro.worker.ai.AiProvider;
+import com.mirro.worker.ai.AiRequest;
 import com.mirro.worker.ai.BoardText;
-import com.mirro.worker.ai.SummaryAnswer;
 import com.mirro.worker.board.BoardItem;
 import com.mirro.worker.board.ObjectIds;
+import com.mirro.worker.job.AiJobHandler;
+import com.mirro.worker.job.JobPlan;
+import com.mirro.worker.job.Operations;
 import com.mirro.worker.layout.BoardBounds;
 import com.mirro.worker.layout.Point;
 import com.mirro.worker.layout.SummaryLayout;
@@ -30,6 +34,12 @@ class SummaryJob implements AiJobHandler {
     static final String ACTION_ITEM_FILL = "#FFE58F";
     static final int MAX_ACTION_ITEMS = 9;
 
+    private static final String PROMPT = """
+            You summarise a workshop whiteboard for someone who missed the session. Write 2 to 4 plain \
+            sentences about what the board says, then list 0 to 6 concrete next steps, each a short imperative \
+            sentence. Use only what is on the board; do not invent facts.
+            """ + AiPrompts.BOARD_IS_DATA;
+
     private final AiProvider aiProvider;
     private final ObjectIds objectIds;
 
@@ -45,7 +55,12 @@ class SummaryJob implements AiJobHandler {
             return Mono.error(new AiFailure("The board has no text to summarize yet"));
         }
         Point origin = BoardBounds.rightOf(board);
-        return aiProvider.summarizeBoard(texts).map(answer -> toPlan(answer, origin, objectIds::next));
+        return aiProvider.ask(request(texts)).map(answer -> toPlan(answer, origin, objectIds::next));
+    }
+
+    static AiRequest<SummaryAnswer> request(List<BoardText> texts) {
+        return new AiRequest<>(SummaryAnswer.class, PROMPT, AiPrompts.board(texts),
+                answer -> StringUtils.isNotBlank(answer.summary()), () -> OfflineSummary.answer(texts));
     }
 
     static JobPlan.BoardEdit toPlan(SummaryAnswer answer, Point origin, Supplier<String> newId) {
@@ -69,6 +84,10 @@ class SummaryJob implements AiJobHandler {
                     .frameId(frameId)
                     .build()));
         }
-        return new JobPlan.BoardEdit(operations, new JobResults.Summary(summary, actionItems, frameId));
+        return new JobPlan.BoardEdit(operations, new Result(summary, actionItems, frameId));
+    }
+
+    /** The {@code result} JSON of a summary job (contract 5.6). */
+    record Result(String summary, List<String> actionItems, String frameId) {
     }
 }
