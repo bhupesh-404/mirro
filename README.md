@@ -30,7 +30,7 @@ How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md). Exact rules between th
 | **G1** Export to PNG, SVG and PDF; retro and user journey templates | Done |
 | **G2** Smooth panning with 2,000 objects | Done |
 | **Bonus** AI critique of a system design, left as comments | Done |
-| **Bonus** Voice to sticky notes | Done, in Chrome and Edge (Brave blocks the speech service) |
+| **Bonus** Voice to sticky notes | Done, tested in Chrome |
 | **Bonus** Two realtime servers linked by Redis | Built, not yet tested with two live copies |
 
 **What doesn't work yet**
